@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gmail Cleaner — জিমেইল এক ক্লিকে পরিষ্কার করুন</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.7;color:#222}
+h1{font-size:28px} h2{font-size:20px;margin-top:32px}
+a{color:#0b57d0} .box{background:#fff3cd;border:1px solid #e6c200;padding:14px;border-radius:8px}
+.btn{display:inline-block;background:#d93025;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold}
+.btn2{display:inline-block;background:#eee;color:#222;padding:10px 16px;border-radius:8px;text-decoration:none;margin-left:8px}
+code{background:#f1f1f1;padding:2px 6px;border-radius:4px}
+ol li{margin:8px 0}
+</style>
+</head>
+<body>
+<h1>Gmail Cleaner</h1>
+<p>আপনার জিমেইলের <b>Inbox, Sent, Spam, Chats</b> এক ক্লিকে মুছে ফেলুন, আর শেষে <b>Trash স্থায়ীভাবে খালি</b> হবে। শুধু <b>অ্যাপ পাসওয়ার্ড</b> দিয়ে চলে, অন্য কোনো লগইন নয়।</p>
+
+<div class="box"><b>গুরুত্বপূর্ণ:</b> এই পেজটি নিজে মেইল মুছে না। মুছতে নিচের টুলটি আপনার কম্পিউটারে চালাতে হবে। অ্যাপ পাসওয়ার্ড কোথাও সেভ হয় না, শুধু ওই একবারের কাজের জন্য থাকে। মুছে ফেলা মেইল ফিরে পাওয়া যাবে না, তাই আগে ব্যাকআপ নিন।</div>
+
+<h2>ডাউনলোড</h2>
+<p><a class="btn" href="gmail_cleaner.py" download>gmail_cleaner.py ডাউনলোড করুন</a> <a class="btn2" href="README-বাংলা.md">বাংলা নির্দেশনা</a></p>
+
+<h2>কীভাবে চালাবেন</h2>
+<ol>
+<li>কম্পিউটারে Python ইনস্টল করুন (ইনস্টলের সময় Add to PATH-এ টিক দিন)।</li>
+<li>এই রিপোজিটরির ফাইলগুলো ডাউনলোড করে একটি ফোল্ডারে রাখুন।</li>
+<li>ওই ফোল্ডারে <code>python gmail_cleaner.py</code> চালান।</li>
+<li>ব্রাউজারে <code>http://localhost:8765</code> খুলবে। সেখানে আপনার Gmail ঠিকানা ও অ্যাপ পাসওয়ার্ড দিন।</li>
+<li>Inbox, Sent, Spam, Chats-এ টিক দিন, গুনে দেখুন, তারপর DELETE লিখে নিশ্চিত করুন।</li>
+<li>শেষে Trash স্থায়ীভাবে খালি হয়ে যাবে।</li>
+</ol>
+
+<h2>আগে যা ঠিক করে নিন</h2>
+<ul>
+<li>Gmail Settings → Forwarding and POP/IMAP → IMAP Enable করুন।</li>
+<li>Auto-Expunge off রাখুন, আর “Move the message to the Trash” বেছে Save করুন।</li>
+<li>Google অ্যাকাউন্টে 2-Step Verification চালু করে, App Password (Mail) বানান।</li>
+</ul>
+
+<p>সোর্স কোড: <a href="https://github.com/rafi165489xs/gmail-cleaner">github.com/rafi165489xs/gmail-cleaner</a></p>
+</body>
+</html>
