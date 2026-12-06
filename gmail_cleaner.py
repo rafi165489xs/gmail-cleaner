@@ -13,11 +13,15 @@ Gmail Cleaner - লোকাল ওয়েব টুল
 
 import imaplib
 import html
+import os
 import re
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs
 
-PORT = 8765
+# Render-এর মতো হোস্টিংয়ে PORT এনভায়রনমেন্ট থেকে আসে, তখন 0.0.0.0-তে শুনতে হয়।
+# লোকালে PORT না থাকলে আগের মতো 127.0.0.1:8765-তে চলবে।
+PORT = int(os.environ.get("PORT", 8765))
+HOST = "0.0.0.0" if "PORT" in os.environ else "127.0.0.1"
 
 
 def connect(email, app_password):
@@ -338,6 +342,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"খোলো: http://localhost:{PORT}")
+    print(f"খোলো: http://{HOST}:{PORT}")
     print("বন্ধ করতে Ctrl+C চাপো।")
-    HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    HTTPServer((HOST, PORT), Handler).serve_forever()
