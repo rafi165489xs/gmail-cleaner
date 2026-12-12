@@ -544,7 +544,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
     if username:
         body.append(f'<div style="display:flex;align-items:stretch;gap:10px;margin:10px 0 6px">'
                     f'<div class="card" style="display:flex;align-items:center;padding:7px 14px"><span style="color:var(--text);font-size:13px;font-weight:800">User: <b style="color:#ff3b30">{html.escape(username)}</b></span></div>'
-                    f'<a href="/history" class="card" style="margin:0 auto;display:flex;align-items:center;padding:7px 14px;color:var(--text);font-weight:700;text-decoration:none;font-size:13px">History</a>'
+                    f'<a href="/history?from=user" class="card" style="margin:0 auto;display:flex;align-items:center;padding:7px 14px;color:var(--text);font-weight:700;text-decoration:none;font-size:13px">History</a>'
                     f'<a href="/logout" class="card" style="display:flex;align-items:center;padding:7px 14px;color:var(--red);font-weight:700;text-decoration:none;font-size:13px">Logout</a></div>')
         _, account_expires = user_record(load_users(), username)
         _rec = load_users().get(username) or {}
@@ -839,7 +839,7 @@ def render_admin_panel(users, message=""):
 <details data-user="{html.escape(name)}" style="border-bottom:1px solid var(--border);padding:11px 2px">
 <summary style="cursor:pointer;font-weight:800;list-style:none">User: <span style="color:#ff3b30">{html.escape(name)}</span><span class="field-note" style="margin:0">{exp_text}{limit_text}</span> <span style="border:2px solid #ffffff;border-radius:8px;padding:3px 12px;font-size:14px">see more</span></summary>
 <div style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:12px">
-<a href="/history?user={html.escape(name)}" style="background:rgba(255,255,255,.16);color:var(--text);border-radius:8px;padding:7px 14px;font-weight:700;text-decoration:none;font-size:14px">View History</a>
+<a href="/history?from=admin&user={html.escape(name)}" style="background:rgba(255,255,255,.16);color:var(--text);border-radius:8px;padding:7px 14px;font-weight:700;text-decoration:none;font-size:14px">View History</a>
 <details><summary style="cursor:pointer;list-style:none;background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;border-radius:8px;padding:7px 14px;font-weight:800">Increase Limit</summary><form method="post" action="/admin/limit" style="display:flex;gap:6px;align-items:center" onsubmit="return confirm('{html.escape(name)} user limit will change?')">
 <input type="hidden" name="username" value="{html.escape(name)}">
 <input name="limit" type="number" min="0" required placeholder="New limit" style="background:rgba(255,255,255,.10);border:2px solid #ffffff;border-radius:8px;padding:6px 10px;color:var(--text);font-family:inherit;width:110px">
@@ -860,7 +860,7 @@ def render_admin_panel(users, message=""):
         rows = '<p class="field-note">No users yet. Create the first user above.</p>'
     return page_shell(f"""
 <div class="step-head"><div class="step-num">★</div><div><h2>Admin Panel</h2><p>Create users here, users can login and clean Gmail</p></div></div>
-<a class="again-btn" href="/history" style="color:#ff4d4d;font-weight:800;margin:0 0 14px">View History</a>
+<a class="again-btn" href="/history?from=admin" style="color:#ff4d4d;font-weight:800;margin:0 0 14px">View History</a>
 <div class="card">
 <form method="post" action="/admin/add">
 <div class="field">
@@ -959,7 +959,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/history" or self.path.startswith("/history?"):
             q = parse_qs(urlparse(self.path).query)
             target = q.get("user", [""])[0]
-            if self.is_admin() and target:
+            src = q.get("from", [""])[0]
+            if src == "user" and self.current_user():
+                self.send_html(render_history(only_user=self.current_user()))
+            elif self.is_admin() and target:
                 self.send_html(render_history(only_user=target, back="/admin"))
             elif self.is_admin() and not self.current_user():
                 self.send_html(render_history(back="/admin"))
