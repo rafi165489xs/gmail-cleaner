@@ -618,8 +618,8 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         badge = ""
         count_attr = ""
         if counts is not None:
-            badge = f'<span class="count-badge">{bn_num(counts[key])}টি মেইল</span>'
-            count_attr = f' data-count="{bn_num(counts[key])}টি"'
+            badge = f'<span class="count-badge">{counts[key]} mails</span>'
+            count_attr = f' data-count="{counts[key]}"'
         cards += f"""
 <label class="folder-card{' selected' if sel else ''}">
 <span class="f-icon">{icon(ic, 28)}</span>
@@ -631,17 +631,17 @@ def render_page(email="", app_password="", targets=None, include_all=True,
     trash_badge = ""
     trash_count_attr = ""
     if counts is not None:
-        trash_badge = f'<span class="count-badge">{bn_num(counts["trash"])}টি মেইল</span>'
-        trash_count_attr = f' data-count="{bn_num(counts["trash"])}টি"'
+        trash_badge = f'<span class="count-badge">{counts["trash"]} mails</span>'
+        trash_count_attr = f' data-count="{counts["trash"]}"'
     all_badge = ""
     if counts is not None:
-        all_badge = f'<span class="count-badge">{bn_num(counts["all_mail"])}টি মেইল</span>'
+        all_badge = f'<span class="count-badge">{counts["all_mail"]} mails</span>'
     total_line = ""
     if counts is not None:
         total = sum(counts[k] for k in targets) + counts["trash"]
         if include_all:
             total += counts["all_mail"]
-        total_line = f'<p class="count-total">মোট {bn_num(total)}টি মেইল — {html.escape(email)}</p>'
+        total_line = f'<p class="count-total">মোট {total} mails — {html.escape(email)}</p>'
     body.append(f"""
 <div class="grid">{cards}</div>
 <div class="dashed-card" style="cursor:default">
