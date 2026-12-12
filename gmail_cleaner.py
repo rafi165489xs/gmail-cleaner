@@ -17,8 +17,9 @@ import html
 import json
 import os
 import re
+import threading
 import time
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 # Render-এর মতো হোস্টিংয়ে PORT এনভায়রনমেন্ট থেকে আসে, তখন 0.0.0.0-তে শুনতে হয়।
@@ -75,12 +76,16 @@ def user_record(users, name):
     return rec, 0
 
 
+FILE_LOCK = threading.Lock()
+
+
 def save_users(users):
-    try:
-        with open(USERS_FILE, "w", encoding="utf-8") as f:
-            json.dump(users, f, ensure_ascii=False)
-    except Exception:
-        pass
+    with FILE_LOCK:
+        try:
+            with open(USERS_FILE, "w", encoding="utf-8") as f:
+                json.dump(users, f, ensure_ascii=False)
+        except Exception:
+            pass
 
 
 USER_SESSION_SECONDS = 30 * 24 * 60 * 60
@@ -753,6 +758,7 @@ def user_clean_count(username):
 
 
 def log_history(username, email, result):
+  with FILE_LOCK:
     try:
         items = load_history()
         items.insert(0, {
@@ -1137,4 +1143,4 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     print(f"খোলো: http://{HOST}:{PORT}")
     print("বন্ধ করতে Ctrl+C চাপো।")
-    HTTPServer((HOST, PORT), Handler).serve_forever()
+    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
