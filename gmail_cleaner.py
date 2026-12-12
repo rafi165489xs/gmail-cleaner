@@ -459,6 +459,10 @@ if(und&&delBtn){und.addEventListener('change',function(){
 });}
 var eye=document.getElementById('eyeBtn'),pw=document.getElementById('appPassword');
 if(eye&&pw){eye.addEventListener('click',function(){pw.type=(pw.type==='password')?'text':'password';});}
+if(delBtn){delBtn.addEventListener('click',function(){
+  delBtn.innerHTML='Deleting…';
+  var n=document.getElementById('deleteNote');if(n)n.style.display='block';
+});}
 var countBtn=document.getElementById('countBtn');
 if(countBtn){countBtn.addEventListener('click',function(){
   countBtn.innerHTML='Counting…';countBtn.disabled=true;
