@@ -801,7 +801,8 @@ def render_history(only_user=None):
         items = [it for it in items if it.get("user") == only_user]
     if items:
         rows = ""
-        for it in items:
+        for idx, it in enumerate(items):
+            serial = len(items) - idx
             total = sum(it.get(k, 0) for k in ("inbox", "sent", "spam", "chats", "trash", "all_mail"))
             when = time.strftime("%d %b %Y, %I:%M %p", time.localtime(it.get("time", 0)))
             chips = "".join(
@@ -810,8 +811,8 @@ def render_history(only_user=None):
                                    ("Chats", "chats"), ("Trash", "trash"), ("All Mail", "all_mail")))
             rows += f"""
 <div style="border-top:1px solid var(--border);padding:14px 2px">
-<div style="font-weight:800">User: {html.escape(str(it.get('user', '')))} &nbsp;·&nbsp; <span style="opacity:.85;font-weight:600">{when}</span></div>
-<div style="opacity:.95;margin-top:4px">Gmail: {html.escape(str(it.get('gmail', '')))}</div>
+<div style="font-weight:800">{serial} নাম্বার Gmail: {html.escape(str(it.get('gmail', '')))}</div>
+<div style="opacity:.95;margin-top:4px">User: {html.escape(str(it.get('user', '')))} &nbsp;·&nbsp; {when}</div>
 <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">{chips}</div>
 <div style="margin-top:8px;font-weight:800;color:var(--green)">Total {total} mails deleted</div>
 </div>"""
