@@ -338,8 +338,8 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .field-note{color:var(--muted);font-size:13px;margin-top:6px}
 .error-box{background:var(--pink);color:var(--red-dark);border-radius:12px;padding:12px 14px;margin-top:16px;font-size:14px;font-weight:500}
 @media (prefers-color-scheme:dark){.error-box{color:#f28b82}}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.folder-card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:6px 10px;cursor:pointer;display:block}
+.grid{display:grid;grid-template-columns:1fr;gap:8px}
+.folder-card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px;cursor:pointer;display:block;width:100%}
 .folder-card .f-icon{color:var(--muted)}
 .folder-card .f-name{font-weight:800;font-size:13px;margin-top:2px}
 .folder-card .f-desc{color:var(--muted);font-size:11px}
