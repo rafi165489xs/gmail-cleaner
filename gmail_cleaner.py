@@ -14,6 +14,7 @@ LOKI - Gmail Cleaner
 import imaplib
 import hashlib
 import html
+import json
 import os
 import re
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -28,9 +29,51 @@ HOST = "0.0.0.0" if "PORT" in os.environ else "127.0.0.1"
 # পাসওয়ার্ড ছাড়া কেউ টুলটা ব্যবহার করতে পারবে না। না বসালে সাইট খোলা থাকবে।
 ACCESS_PASSWORD = os.environ.get("ACCESS_PASSWORD", "")
 
+# Admin panel: Render-এর Environment-এ ADMIN_PASSWORD বসালে user login চালু হবে।
+# Admin /admin পেজ থেকে user বানাতে পারবে, user login করে টুলটা ব্যবহার করবে।
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+USERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "users.json")
+
 
 def access_token():
     return hashlib.sha256(("loki-cleaner:" + ACCESS_PASSWORD).encode()).hexdigest()
+
+
+def hash_pw(password):
+    return hashlib.sha256(("loki-user:" + password).encode()).hexdigest()
+
+
+def load_users():
+    try:
+        with open(USERS_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            return data
+    except Exception:
+        pass
+    # ফাইল না থাকলে Environment-এর APP_USERS থেকে বানাও: "name:pass,name2:pass2"
+    users = {}
+    for pair in os.environ.get("APP_USERS", "").split(","):
+        name, _, pw = pair.strip().partition(":")
+        if name and pw:
+            users[name] = hash_pw(pw)
+    return users
+
+
+def save_users(users):
+    try:
+        with open(USERS_FILE, "w", encoding="utf-8") as f:
+            json.dump(users, f, ensure_ascii=False)
+    except Exception:
+        pass
+
+
+def user_token(username, pw_hash):
+    return hashlib.sha256(f"loki-session:{username}:{pw_hash}".encode()).hexdigest()
+
+
+def admin_token():
+    return hashlib.sha256(("loki-admin:" + ADMIN_PASSWORD).encode()).hexdigest()
 
 
 def connect(email, app_password):
@@ -580,8 +623,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
     return "".join(body)
 
 
-def render_login(error=""):
-    error_html = f'<div class="error-box">{html.escape(error)}</div>' if error else ""
+def page_shell(inner):
     return f"""<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LOKI - Gmail Cleaner</title>
@@ -589,19 +631,107 @@ def render_login(error=""):
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body><div class="wrap">
 {hero_html()}
+{inner}
+<div class="footer">LOKI - Gmail Cleaner</div>
+</div></body></html>"""
+
+
+def render_login(error=""):
+    # পুরনো এক-পাসওয়ার্ডের দরজা (ACCESS_PASSWORD)
+    error_html = f'<div class="error-box">{html.escape(error)}</div>' if error else ""
+    return page_shell(f"""
 <div class="card">
+<form method="post" action="/login">
 <div class="field">
 <label for="accessPassword">Access Password</label>
-<form method="post" action="/login">
 <div class="input-box">{icon(ICON_LOCK, 20)}<input id="accessPassword" name="access_password" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
 <p class="field-note">এই টুলটা শুধু অনুমতি পাওয়া মানুষের জন্য। পাসওয়ার্ডটা যার কাছে আছে, শুধু সে-ই ব্যবহার করতে পারবে।</p>
 {error_html}
 <button class="delete-btn" type="submit" style="margin-top:16px">{icon(ICON_KEY, 20)}ঢুকুন</button>
+</div>
 </form>
 </div>
+""")
+
+
+def render_user_login(error=""):
+    error_html = f'<div class="error-box">{html.escape(error)}</div>' if error else ""
+    return page_shell(f"""
+<div class="card">
+<form method="post" action="/login">
+<div class="field">
+<label for="username">Username</label>
+<div class="input-box">{icon(ICON_MAIL, 20)}<input id="username" name="username" type="text" required autocomplete="username" placeholder="username"></div>
 </div>
-<div class="footer">LOKI - Gmail Cleaner</div>
-</div></body></html>"""
+<div class="field">
+<label for="userPassword">Password</label>
+<div class="input-box">{icon(ICON_LOCK, 20)}<input id="userPassword" name="password" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+<p class="field-note">এই টুলটা শুধু অনুমতি পাওয়া user-দের জন্য। Admin তোমাকে যে username আর password দিয়েছে, সেটা দিয়ে login করো।</p>
+{error_html}
+<button class="delete-btn" type="submit" style="margin-top:16px">{icon(ICON_KEY, 20)}Login</button>
+</div>
+</form>
+</div>
+<p class="count-total"><a href="/admin" style="color:var(--muted)">Admin login</a></p>
+""")
+
+
+def render_admin_login(error=""):
+    error_html = f'<div class="error-box">{html.escape(error)}</div>' if error else ""
+    return page_shell(f"""
+<div class="card">
+<form method="post" action="/admin/login">
+<div class="field">
+<label for="adminPassword">Admin Password</label>
+<div class="input-box">{icon(ICON_LOCK, 20)}<input id="adminPassword" name="admin_password" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+{error_html}
+<button class="delete-btn" type="submit" style="margin-top:16px">{icon(ICON_KEY, 20)}Admin Login</button>
+</div>
+</form>
+</div>
+<p class="count-total"><a href="/" style="color:var(--muted)">User login-এ ফিরে যাও</a></p>
+""")
+
+
+def render_admin_panel(users, message=""):
+    msg_html = f'<div class="error-box" style="background:var(--green-bg);color:var(--green)">{html.escape(message)}</div>' if message else ""
+    if users:
+        rows = ""
+        for name in sorted(users):
+            rows += f"""
+<div style="display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--border)">
+<span style="font-weight:700">{html.escape(name)}</span>
+<form method="post" action="/admin/delete" style="margin-left:auto" onsubmit="return confirm('{html.escape(name)} user-টা মুছে ফেলবে?')">
+<input type="hidden" name="username" value="{html.escape(name)}">
+<button type="submit" style="background:var(--pink);color:var(--red);border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit">মুছে ফেলো</button>
+</form>
+</div>"""
+    else:
+        rows = '<p class="field-note">এখনো কোনো user নেই। উপরে থেকে প্রথম user বানাও।</p>'
+    return page_shell(f"""
+<div class="step-head"><div class="step-num">★</div><div><h2>Admin Panel</h2><p>এখান থেকে user বানাও, user login করে Gmail clean করতে পারবে</p></div></div>
+<div class="card">
+<form method="post" action="/admin/add">
+<div class="field">
+<label for="newUsername">নতুন Username</label>
+<div class="input-box">{icon(ICON_MAIL, 20)}<input id="newUsername" name="username" type="text" required placeholder="username"></div>
+</div>
+<div class="field">
+<label for="newPassword">Password</label>
+<div class="input-box">{icon(ICON_LOCK, 20)}<input id="newPassword" name="password" type="text" required placeholder="password"></div>
+<p class="field-note">এই username আর password-টা user-কে দিয়ে দাও। সে login করলেই Gmail Cleaner পেয়ে যাবে।</p>
+{msg_html}
+<button class="delete-btn" type="submit" style="margin-top:16px">{icon(ICON_KEY, 20)}User যোগ করো</button>
+</div>
+</form>
+</div>
+<div class="card" style="margin-top:16px">
+<h2 style="font-size:17px;font-weight:700;margin-bottom:6px">সব User ({bn_num(len(users))} জন)</h2>
+{rows}
+<p class="field-note" style="margin-top:12px">খেয়াল রেখো: Render-এর ফ্রি সার্ভারে ফাইল স্থায়ীভাবে থাকে না, নতুন deploy দিলে user তালিকা মুছে যেতে পারে। তখন এখান থেকে আবার user বানিয়ে দিলেই হবে।</p>
+</div>
+<p class="count-total"><a href="/" style="color:var(--muted)">Gmail Cleaner-এ যাও</a> · <a href="/logout" style="color:var(--muted)">Logout</a></p>
+""")
 
 
 def targets_from_form(form):
@@ -613,19 +743,65 @@ def targets_from_form(form):
 
 
 class Handler(BaseHTTPRequestHandler):
-    def has_access(self):
-        if not ACCESS_PASSWORD:
-            return True
-        cookie = self.headers.get("Cookie", "")
-        for part in cookie.split(";"):
+    def cookies(self):
+        result = {}
+        for part in self.headers.get("Cookie", "").split(";"):
             name, _, value = part.strip().partition("=")
-            if name == "loki_access" and value == access_token():
-                return True
-        return False
+            if name:
+                result[name] = value
+        return result
+
+    def is_admin(self):
+        return bool(ADMIN_PASSWORD) and self.cookies().get("loki_admin") == admin_token()
+
+    def current_user(self):
+        raw = self.cookies().get("loki_user", "")
+        username, _, token = raw.partition(".")
+        users = load_users()
+        if username in users and token == user_token(username, users[username]):
+            return username
+        return ""
+
+    def has_access(self):
+        if ADMIN_PASSWORD:
+            return self.is_admin() or bool(self.current_user())
+        if ACCESS_PASSWORD:
+            return self.cookies().get("loki_access") == access_token()
+        return True
+
+    def login_page(self, error=""):
+        if ADMIN_PASSWORD:
+            return render_user_login(error=error)
+        return render_login(error=error)
+
+    def redirect(self, location, cookie=None):
+        self.send_response(303)
+        self.send_header("Location", location)
+        if cookie:
+            self.send_header("Set-Cookie", cookie)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def do_GET(self):
+        if self.path == "/admin":
+            if not ADMIN_PASSWORD:
+                self.send_html(render_page(error="Admin panel চালু করতে Render-এর Environment-এ ADMIN_PASSWORD বসাও।"))
+            elif self.is_admin():
+                self.send_html(render_admin_panel(load_users()))
+            else:
+                self.send_html(render_admin_login())
+            return
+        if self.path == "/logout":
+            self.send_response(303)
+            self.send_header("Location", "/")
+            self.send_header("Set-Cookie", "loki_user=; Path=/; Max-Age=0")
+            self.send_header("Set-Cookie", "loki_admin=; Path=/; Max-Age=0")
+            self.send_header("Set-Cookie", "loki_access=; Path=/; Max-Age=0")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if not self.has_access():
-            self.send_html(render_login())
+            self.send_html(self.login_page())
             return
         self.send_html(render_page())
 
@@ -635,21 +811,53 @@ class Handler(BaseHTTPRequestHandler):
         form = parse_qs(body)
 
         if self.path == "/login":
-            given = form.get("access_password", [""])[0]
-            if ACCESS_PASSWORD and given == ACCESS_PASSWORD:
-                self.send_response(303)
-                self.send_header("Location", "/")
-                self.send_header(
-                    "Set-Cookie",
-                    f"loki_access={access_token()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000")
-                self.send_header("Content-Length", "0")
-                self.end_headers()
+            if ADMIN_PASSWORD:
+                username = form.get("username", [""])[0].strip()
+                password = form.get("password", [""])[0]
+                users = load_users()
+                if username in users and users[username] == hash_pw(password):
+                    token = user_token(username, users[username])
+                    self.redirect("/", f"loki_user={username}.{token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000")
+                else:
+                    self.send_html(render_user_login(error="Username বা password ঠিক হয়নি। আবার চেষ্টা করো।"))
             else:
-                self.send_html(render_login(error="পাসওয়ার্ড ঠিক হয়নি। আবার চেষ্টা করুন।"))
+                given = form.get("access_password", [""])[0]
+                if ACCESS_PASSWORD and given == ACCESS_PASSWORD:
+                    self.redirect("/", f"loki_access={access_token()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000")
+                else:
+                    self.send_html(render_login(error="পাসওয়ার্ড ঠিক হয়নি। আবার চেষ্টা করুন।"))
+            return
+
+        if self.path == "/admin/login":
+            given = form.get("admin_password", [""])[0]
+            if ADMIN_PASSWORD and given == ADMIN_PASSWORD:
+                self.redirect("/admin", f"loki_admin={admin_token()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000")
+            else:
+                self.send_html(render_admin_login(error="Admin password ঠিক হয়নি।"))
+            return
+
+        if self.path in ("/admin/add", "/admin/delete"):
+            if not self.is_admin():
+                self.send_html(render_admin_login())
+                return
+            users = load_users()
+            username = form.get("username", [""])[0].strip()
+            if self.path == "/admin/add":
+                password = form.get("password", [""])[0]
+                if not username or not password:
+                    self.send_html(render_admin_panel(users, message="Username আর password দুটোই দাও।"))
+                    return
+                users[username] = hash_pw(password)
+                save_users(users)
+                self.send_html(render_admin_panel(users, message=f"{username} user তৈরি হয়ে গেছে।"))
+            else:
+                users.pop(username, None)
+                save_users(users)
+                self.send_html(render_admin_panel(users, message=f"{username} user মুছে ফেলা হয়েছে।"))
             return
 
         if not self.has_access():
-            self.send_html(render_login())
+            self.send_html(self.login_page())
             return
         email = form.get("email", [""])[0].strip()
         app_password = form.get("app_password", [""])[0].strip().replace(" ", "")
