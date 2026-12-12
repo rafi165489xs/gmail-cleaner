@@ -542,7 +542,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
                     f'<a href="/logout" style="margin-left:auto;background:var(--card);border:1px solid var(--border);color:var(--red);border-radius:10px;padding:7px 16px;font-weight:700;text-decoration:none;font-size:14px">Logout</a></div>')
         _, account_expires = user_record(load_users(), username)
         if account_expires:
-            body.append(f'''<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0 4px;text-align:center;font-weight:700;color:var(--text)">Your time left: <span id="expiryCountdown">Calculating...</span></div>
+            body.append(f'''<div class="card" style="padding:16px 14px;margin:10px 0 6px;text-align:center;font-weight:700;color:var(--text)">Your time left: <span id="expiryCountdown">Calculating...</span></div>
 <script>
 (function(){{
   var end = {account_expires} * 1000;
