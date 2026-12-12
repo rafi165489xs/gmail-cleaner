@@ -3,49 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LOKI - Gmail Cleaner — জিমেইল এক ক্লিকে পরিষ্কার করুন</title>
+<title>LOKI - Gmail Cleaner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:0 20px 40px;line-height:1.7;color:#1f2430;background:#f6f7f9}
-.hero{background:linear-gradient(135deg,#141824,#232a3d);color:#fff;border-radius:0 0 20px 20px;padding:36px 24px 28px;margin:0 -20px 24px;text-align:center}
-.hero h1{margin:0 0 8px;font-size:34px}
-.hero h1 .loki{color:#ff5a52}
-.hero p{margin:0;color:#c7cdd9}
-h2{font-size:20px;margin-top:32px}
-a{color:#c5221f} .box{background:#fef3c7;border:1px solid #f59e0b;padding:14px;border-radius:12px}
-.btn{display:inline-block;background:#c5221f;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold}
-.btn2{display:inline-block;background:#fff;border:1px solid #e3e6ec;color:#1f2430;padding:10px 16px;border-radius:10px;text-decoration:none;margin-left:8px}
-code{background:#eceef2;padding:2px 6px;border-radius:4px}
-ol li{margin:8px 0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f4f5f7;--card:#ffffff;--text:#16181d;--muted:#5b6068;--border:#e2e4e9;--red:#d93025;--pink:#fce8e6;--hero:#191b20;--chip:#262a31;--hero-text:#f7f7f8;--hero-muted:#b8bcc4;--warn-bg:#fef3c7;--warn-border:#f59e0b;--warn-text:#92400e;--shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#101216;--card:#1a1d23;--text:#eceef1;--muted:#a3a9b4;--border:#2e333d;--red:#f28b82;--pink:#3c2a29;--hero:#1d2027;--chip:#2a2e37;--warn-bg:#3a2f14;--warn-text:#fbbf24}}
+body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+.wrap{max-width:672px;margin:0 auto;padding:16px 16px 64px}
+@media(min-width:640px){.wrap{padding:16px 24px 64px}}
+.hero{background:var(--hero);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:24px}
+.hero-strip{height:6px;background:#d93025}
+.hero-in{padding:20px}
+@media(min-width:640px){.hero-in{padding:28px}}
+.hero-top{display:flex;gap:16px;align-items:flex-start}
+.hero-icon{width:56px;height:56px;flex:none;background:#d93025;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff}
+.hero h1{color:var(--hero-text);font-size:24px;font-weight:700;line-height:1.25}
+@media(min-width:640px){.hero h1{font-size:30px}}
+.hero-sub{color:var(--hero-muted);margin-top:4px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);color:#fff;border-radius:999px;padding:5px 14px;font-size:14px;font-weight:500}
+.chip svg{color:#ff6b61}
+.hero-note{border-top:1px solid rgba(255,255,255,.1);margin-top:18px;padding-top:14px;display:flex;gap:10px;color:var(--hero-muted);font-size:14px}
+.hero-note svg{color:#34d399;flex:none;margin-top:2px}
+.warn{background:var(--warn-bg);border:1px solid var(--warn-border);color:var(--warn-text);border-radius:16px;padding:16px;font-size:15px;margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+.card h2{font-size:18px;font-weight:700;margin-bottom:10px}
+.card ol,.card ul{margin-left:20px}
+.card li{margin:6px 0}
+.btn{display:inline-block;background:#d93025;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:700}
+.btn2{display:inline-block;background:var(--card);border:1px solid var(--border);color:var(--text);padding:11px 16px;border-radius:12px;text-decoration:none;margin-left:8px;font-weight:600}
+code{background:var(--pink);padding:2px 6px;border-radius:4px;font-size:14px}
+a{color:var(--red);font-weight:600}
+.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:36px}
 </style>
 </head>
 <body>
-<div class="hero">
-<h1><span class="loki">LOKI</span> - Gmail Cleaner</h1>
-<p>আপনার জিমেইলের Inbox, Sent, Spam, Chats এক ক্লিকে মুছে ফেলুন, আর শেষে Trash স্থায়ীভাবে খালি হবে। শুধু অ্যাপ পাসওয়ার্ড দিয়ে চলে, অন্য কোনো লগইন নয়।</p>
+<div class="wrap">
+<div class="hero"><div class="hero-strip"></div><div class="hero-in">
+<div class="hero-top">
+<div class="hero-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></div>
+<div>
+<h1>LOKI - Gmail Cleaner</h1>
+<p class="hero-sub">এক ক্লিকে আপনার Gmail-এর সব মেইল পরিষ্কার করুন — ট্র্যাশসহ স্থায়ীভাবে।</p>
 </div>
+</div>
+<div class="chips">
+<span class="chip">Inbox</span><span class="chip">Sent</span><span class="chip">Spam</span><span class="chip">Chats</span><span class="chip">Trash</span>
+</div>
+<div class="hero-note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span>আপনার অ্যাপ পাসওয়ার্ড কোথাও সেভ হয় না — শুধু এই একবারের কাজের জন্য মেমরিতে থাকে, কাজ শেষ হলেই মুছে যায়। যে কেউ নিজের অ্যাকাউন্ট দিয়ে নিজের মেইল পরিষ্কার করতে পারবেন।</span></div>
+</div></div>
 
-<div class="box"><b>গুরুত্বপূর্ণ:</b> এই পেজটি নিজে মেইল মুছে না। মুছতে নিচের টুলটি আপনার কম্পিউটারে চালাতে হবে। অ্যাপ পাসওয়ার্ড কোথাও সেভ হয় না, শুধু ওই একবারের কাজের জন্য থাকে। মুছে ফেলা মেইল ফিরে পাওয়া যাবে না, তাই আগে ব্যাকআপ নিন।</div>
+<div class="warn"><b>গুরুত্বপূর্ণ:</b> এই পেজটি নিজে মেইল মুছে না। মুছতে নিচের টুলটি আপনার কম্পিউটারে চালাতে হবে। মুছে ফেলা মেইল ফিরে পাওয়া যাবে না, তাই আগে দরকারি মেইল ব্যাকআপ নিন।</div>
 
+<div class="card">
 <h2>ডাউনলোড</h2>
 <p><a class="btn" href="gmail_cleaner.py" download>gmail_cleaner.py ডাউনলোড করুন</a> <a class="btn2" href="README-বাংলা.md">বাংলা নির্দেশনা</a></p>
+</div>
 
+<div class="card">
 <h2>কীভাবে চালাবেন</h2>
 <ol>
 <li>কম্পিউটারে Python ইনস্টল করুন (ইনস্টলের সময় Add to PATH-এ টিক দিন)।</li>
 <li>এই রিপোজিটরির ফাইলগুলো ডাউনলোড করে একটি ফোল্ডারে রাখুন।</li>
 <li>ওই ফোল্ডারে <code>python gmail_cleaner.py</code> চালান।</li>
 <li>ব্রাউজারে <code>http://localhost:8765</code> খুলবে। সেখানে আপনার Gmail ঠিকানা ও অ্যাপ পাসওয়ার্ড দিন।</li>
-<li>Inbox, Sent, Spam, Chats-এ টিক দিন, গুনে দেখুন, তারপর DELETE লিখে নিশ্চিত করুন।</li>
+<li>Inbox, Sent, Spam, Chats বেছে নিন, আগে গুনে দেখুন, তারপর “আমি বুঝেছি” ঘরে টিক দিয়ে মুছে ফেলুন।</li>
 <li>শেষে Trash স্থায়ীভাবে খালি হয়ে যাবে।</li>
 </ol>
+</div>
 
+<div class="card">
 <h2>আগে যা ঠিক করে নিন</h2>
 <ul>
 <li>Gmail Settings → Forwarding and POP/IMAP → IMAP Enable করুন।</li>
 <li>Auto-Expunge off রাখুন, আর “Move the message to the Trash” বেছে Save করুন।</li>
 <li>Google অ্যাকাউন্টে 2-Step Verification চালু করে, App Password (Mail) বানান।</li>
 </ul>
+</div>
 
 <p>সোর্স কোড: <a href="https://github.com/rafi165489xs/gmail-cleaner">github.com/rafi165489xs/gmail-cleaner</a></p>
+<div class="footer">LOKI - Gmail Cleaner</div>
+</div>
 </body>
 </html>

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-LOKI - Gmail Cleaner - লোকাল ওয়েব টুল
-শুধু তোমার নিজের কম্পিউটারে চলে। অ্যাপ পাসওয়ার্ড কোথাও সেভ হয় না।
+LOKI - Gmail Cleaner
+শুধু নিজের Gmail-এর জন্য। অ্যাপ পাসওয়ার্ড কোথাও সেভ হয় না।
 
 ব্যবহার:
   python3 gmail_cleaner.py
   তারপর: http://localhost:8765
 
-মুছবে - টিক বক্সে যা টিক দেবে তাই:
+মুছবে - কার্ডে যা বেছে নেবে তাই:
   Inbox, Sent, Spam, Chats - এই 4টা, তারপর Trash স্থায়ীভাবে খালি হবে।
 """
 
@@ -114,8 +114,6 @@ def get_counts(email, app_password):
             "chats": count_in_folder(mail, chats),
             "trash": count_in_folder(mail, trash),
             "all_mail": count_in_folder(mail, all_mail),
-            "trash_folder": trash, "all_folder": all_mail,
-            "sent_folder": sent, "spam_folder": spam, "chats_folder": chats,
         }
     finally:
         try:
@@ -185,92 +183,405 @@ def clean_all(email, app_password, targets=None, include_all_mail=False):
             pass
 
 
-PAGE_TOP = """<!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LOKI - Gmail Cleaner</title>
-<style>
-*{box-sizing:border-box}
-body{font-family:system-ui,sans-serif;max-width:680px;margin:0 auto;padding:0 16px 40px;line-height:1.6;background:#f6f7f9;color:#1f2430}
-.hero{background:linear-gradient(135deg,#141824,#232a3d);color:#fff;border-radius:0 0 20px 20px;padding:36px 24px 28px;margin:0 -16px 20px;text-align:center}
-.hero h1{margin:0 0 8px;font-size:34px;letter-spacing:.5px}
-.hero h1 .loki{color:#ff5a52}
-.hero p{margin:0;color:#c7cdd9}
-.chips{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 14px;font-size:14px}
-.steps{display:flex;gap:10px;justify-content:center;margin:18px 0;flex-wrap:wrap}
-.step{background:#fff;border:1px solid #e3e6ec;border-radius:12px;padding:8px 14px;font-size:14px}
-.step b{display:inline-block;background:#c5221f;color:#fff;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;margin-right:6px}
-input,button{font-size:16px;padding:12px;width:100%;margin:6px 0;border-radius:10px}
-input[type=email],input[type=password],input[name=confirm]{border:1px solid #cfd4de;background:#fff}
-input[type=checkbox]{width:22px;height:22px;accent-color:#c5221f;flex:none}
-label.folder{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #e3e6ec;border-radius:12px;margin:8px 0;cursor:pointer;background:#fff;font-weight:600}
-label.folder:hover{border-color:#c5221f}
-label.field{display:block;font-weight:600;margin-top:12px}
-button{background:#c5221f;color:#fff;border:0;cursor:pointer;font-weight:700}
-button.safe{background:#188038}
-.box{background:#fff;border:1px solid #e3e6ec;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 2px 10px rgba(20,24,36,.06)}
-.warn{background:#fef3c7;border:1px solid #f59e0b;padding:14px;border-radius:12px}
-small{color:#5b6270}
-a{color:#c5221f;font-weight:600}
-</style></head><body>
-<div class="hero">
-<h1><span class="loki">LOKI</span> - Gmail Cleaner</h1>
-<p>নিজের Gmail এক ক্লিকে পরিষ্কার করো। অ্যাপ পাসওয়ার্ড কোথাও সেভ হয় না।</p>
-<div class="chips"><span class="chip">Inbox</span><span class="chip">Sent</span><span class="chip">Spam</span><span class="chip">Chats</span><span class="chip">Trash</span></div>
-</div>
-<div class="steps">
-<span class="step"><b>1</b>তথ্য দাও</span>
-<span class="step"><b>2</b>ফোল্ডার বেছে নাও</span>
-<span class="step"><b>3</b>DELETE লিখে ক্লিন করো</span>
-</div>
-<div class="warn"><b>সাবধান:</b> এটা স্থায়ীভাবে মুছে ফেলে। একবার মুছে গেলে আর ফেরত আসবে না। আগে দরকারি মেইল ব্যাকআপ নিয়ে নাও।</div>
+# ---------- ডিজাইন (স্পেসের ডিজাইনের হুবহু) ----------
+
+BN_DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
+
+
+def bn_num(n):
+    return f"{n:,}".translate(BN_DIGITS)
+
+
+def icon(paths, size=24, cls=""):
+    return (f'<svg class="{cls}" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
+            f'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
+            f'aria-hidden="true">{paths}</svg>')
+
+
+ICON_TRASH = '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>'
+ICON_INBOX = '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>'
+ICON_SEND = '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'
+ICON_SHIELD_ALERT = '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/>'
+ICON_CHATS = '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>'
+ICON_MAIL = '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>'
+ICON_KEY = '<path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5"/>'
+ICON_EYE = '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>'
+ICON_LIST = '<path d="M3 17l2 2 4-4"/><path d="M3 7l2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>'
+ICON_ALERT = '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'
+ICON_LOCK = '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
+ICON_SHIELD_CHECK = '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>'
+ICON_CHECK_CIRCLE = '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'
+ICON_CHEVRON = '<path d="m6 9 6 6 6-6"/>'
+
+FOLDERS = [
+    ("inbox", "Inbox", "আসা সব মেইল", ICON_INBOX),
+    ("sent", "Sent", "পাঠানো সব মেইল", ICON_SEND),
+    ("spam", "Spam", "স্প্যাম ফোল্ডারের সব মেইল", ICON_SHIELD_ALERT),
+    ("chats", "Chats", "পুরনো চ্যাটের মেইল", ICON_CHATS),
+]
+
+CSS = """
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#f4f5f7;--card:#ffffff;--input:#eef0f3;--text:#16181d;--muted:#5b6068;--border:#e2e4e9;
+--red:#d93025;--red-dark:#b3261e;--pink:#fce8e6;--hero:#191b20;--chip:#262a31;--hero-text:#f7f7f8;--hero-muted:#b8bcc4;
+--warn-bg:#fef3c7;--warn-border:#f59e0b;--warn-text:#92400e;--green:#137333;--green-bg:#e6f4ea;
+--shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.05)}
+@media (prefers-color-scheme:dark){:root{
+--bg:#101216;--card:#1a1d23;--input:#23272f;--text:#eceef1;--muted:#a3a9b4;--border:#2e333d;
+--red:#f28b82;--red-dark:#f28b82;--pink:#3c2a29;--hero:#1d2027;--chip:#2a2e37;
+--warn-bg:#3a2f14;--warn-border:#f59e0b;--warn-text:#fbbf24;--green:#81c995;--green-bg:#1e3325}}
+body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:672px;margin:0 auto;padding:16px 16px 64px}
+@media(min-width:640px){.wrap{padding:16px 24px 64px}}
+.hero{background:var(--hero);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:28px}
+.hero-strip{height:6px;background:#d93025}
+.hero-in{padding:20px}
+@media(min-width:640px){.hero-in{padding:28px}}
+.hero-top{display:flex;gap:16px;align-items:flex-start}
+.hero-icon{width:56px;height:56px;flex:none;background:#d93025;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff}
+.hero h1{color:var(--hero-text);font-size:24px;font-weight:700;line-height:1.25}
+@media(min-width:640px){.hero h1{font-size:30px}}
+.hero-sub{color:var(--hero-muted);margin-top:4px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);color:#fff;border-radius:999px;padding:5px 14px;font-size:14px;font-weight:500}
+.chip svg{color:#ff6b61}
+.hero-note{border-top:1px solid rgba(255,255,255,.1);margin-top:18px;padding-top:14px;display:flex;gap:10px;color:var(--hero-muted);font-size:14px}
+.hero-note svg{color:#34d399;flex:none;margin-top:2px}
+.step-head{display:flex;gap:12px;align-items:flex-start;margin:28px 0 14px}
+.step-num{width:32px;height:32px;flex:none;background:var(--text);color:var(--bg);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+.step-head h2{font-size:18px;font-weight:700;line-height:1.35}
+.step-head p{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:20px}
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.input-box{display:flex;align-items:center;gap:8px;background:var(--input);border:1px solid var(--border);border-radius:12px;padding:0 12px}
+.input-box svg{color:var(--muted);flex:none}
+.input-box input{flex:1;border:0;background:transparent;padding:12px 0;font-size:16px;color:var(--text);outline:none;font-family:inherit;min-width:0}
+.input-box:focus-within{border-color:var(--red);background:var(--card);box-shadow:0 0 0 3px var(--pink)}
+.eye-btn{background:none;border:0;cursor:pointer;color:var(--muted);display:flex;padding:4px}
+.field-note{color:var(--muted);font-size:13px;margin-top:6px}
+.error-box{background:var(--pink);color:var(--red-dark);border-radius:12px;padding:12px 14px;margin-top:16px;font-size:14px;font-weight:500}
+@media (prefers-color-scheme:dark){.error-box{color:#f28b82}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.folder-card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:16px;cursor:pointer;display:block}
+.folder-card .f-icon{color:var(--muted)}
+.folder-card .f-name{font-weight:700;font-size:16px;margin-top:8px}
+.folder-card .f-desc{color:var(--muted);font-size:13px}
+.folder-card.selected{background:color-mix(in srgb,var(--pink) 55%,var(--card));border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.folder-card.selected .f-icon{color:var(--red)}
+.folder-card input[type=checkbox]{position:absolute;top:12px;right:12px;width:24px;height:24px;appearance:none;-webkit-appearance:none;border:2px solid var(--border);border-radius:6px;background:var(--card);cursor:pointer}
+.folder-card input[type=checkbox]:checked{background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--red)}
+.count-badge{display:inline-block;margin-top:8px;background:var(--input);color:var(--muted);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.dashed-card{display:flex;gap:14px;align-items:center;background:var(--card);border:1.5px dashed var(--red);border-radius:16px;padding:16px;margin-top:12px;cursor:pointer}
+.dashed-icon{width:44px;height:44px;flex:none;background:var(--pink);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--red)}
+.dashed-card .d-name{font-weight:700;display:flex;align-items:center;gap:6px}
+.dashed-card .d-name svg{color:var(--muted)}
+.dashed-card .d-desc{color:var(--muted);font-size:13px}
+.dashed-card .count-badge{margin-top:0;margin-left:auto;flex:none}
+.dashed-card input[type=checkbox]{width:24px;height:24px;flex:none;appearance:none;-webkit-appearance:none;border:2px solid var(--border);border-radius:6px;background:var(--card);cursor:pointer}
+.dashed-card input[type=checkbox]:checked{background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--red)}
+.count-btn{width:100%;margin-top:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;font-size:15px;font-weight:600;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;box-shadow:var(--shadow)}
+.count-btn:hover{border-color:var(--muted)}
+.count-total{text-align:center;color:var(--muted);font-size:14px;margin-top:10px}
+.warn{background:var(--warn-bg);border:1px solid var(--warn-border);color:var(--warn-text);border-radius:16px;padding:16px;display:flex;gap:12px;font-size:15px}
+.warn svg{flex:none;margin-top:2px}
+.understand{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin-top:12px;cursor:pointer;font-size:15px}
+.understand.checked{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.understand input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:3px;appearance:none;-webkit-appearance:none;border:2px solid var(--border);border-radius:5px;background:var(--card);cursor:pointer}
+.understand input[type=checkbox]:checked{background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--red)}
+.delete-btn{width:100%;margin-top:14px;background:#d93025;color:#fff;border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-family:inherit}
+.delete-btn:hover:not(:disabled){background:#b3261e}
+.delete-btn:disabled{opacity:.4;cursor:not-allowed}
+@media (prefers-color-scheme:dark){.delete-btn{background:#f28b82;color:#3c0d0a}.delete-btn:hover:not(:disabled){background:#f28b82}}
+.delete-note{text-align:center;color:var(--muted);font-size:13px;margin-top:10px;display:none}
+.help{margin-top:36px}
+.help h2{font-size:18px;font-weight:700;margin-bottom:12px}
+.help details{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);margin-bottom:10px}
+.help summary{list-style:none;cursor:pointer;padding:16px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.help summary::-webkit-details-marker{display:none}
+.help summary svg{color:var(--muted);flex:none;transition:transform .2s}
+.help details[open] summary svg{transform:rotate(180deg)}
+.help .help-body{padding:0 16px 16px;color:var(--muted);font-size:14px}
+.help .help-body ol,.help .help-body ul{margin-left:20px}
+.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:36px}
+.dialog-back{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:50}
+@media(min-width:640px){.dialog-back{align-items:center}}
+.dialog-back.open{display:flex}
+.dialog{background:var(--card);border-radius:24px;max-width:448px;width:calc(100% - 32px);margin:16px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dialog-icon{width:48px;height:48px;background:var(--pink);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--red);margin-bottom:14px}
+.dialog h3{font-size:19px;font-weight:700;margin-bottom:6px}
+.dialog p{color:var(--muted);font-size:14px}
+.dialog-list{border:1px solid var(--border);border-radius:12px;margin:16px 0;overflow:hidden}
+.dialog-list div{display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:600;font-size:14px;border-bottom:1px solid var(--border)}
+.dialog-list div:last-child{border-bottom:0}
+.dialog-list svg{color:var(--red)}
+.dialog-list .n{margin-left:auto;color:var(--muted);font-weight:500}
+.dialog-btns{display:flex;gap:10px}
+.dialog-btns button{flex:1;padding:13px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-back{background:var(--card);border:1px solid var(--border);color:var(--text)}
+.btn-yes{background:#d93025;border:0;color:#fff}
+@media (prefers-color-scheme:dark){.btn-yes{background:#f28b82;color:#3c0d0a}}
+.success-head{display:flex;gap:12px;align-items:center;font-weight:700;font-size:17px}
+.success-head svg{color:var(--green);flex:none}
+.result-list{margin-top:16px;border-top:1px solid var(--border)}
+.result-list div{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--border);font-weight:600;font-size:14px}
+.result-list svg{color:var(--red)}
+.result-list .n{margin-left:auto;color:var(--muted);font-weight:500}
+.again-btn{display:block;text-align:center;width:100%;margin-top:18px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;font-weight:600;color:var(--text);text-decoration:none}
+.spin{animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
 """
 
-PAGE_BOTTOM = """
-<p><small>LOKI - Gmail Cleaner · শুধু তোমার নিজের Gmail-এর জন্য। App Password কাউকে দেবে না, চ্যাটেও পাঠাবে না।</small></p>
-</body></html>
+JS = """
+<script>
+document.querySelectorAll('.folder-card input[type=checkbox]').forEach(function(cb){
+  cb.addEventListener('change',function(){cb.closest('.folder-card').classList.toggle('selected',cb.checked);});
+});
+var und=document.getElementById('understand'),delBtn=document.getElementById('deleteBtn');
+if(und&&delBtn){und.addEventListener('change',function(){
+  delBtn.disabled=!und.checked;
+  und.closest('.understand').classList.toggle('checked',und.checked);
+});}
+var eye=document.getElementById('eyeBtn'),pw=document.getElementById('appPassword');
+if(eye&&pw){eye.addEventListener('click',function(){pw.type=(pw.type==='password')?'text':'password';});}
+var countBtn=document.getElementById('countBtn');
+if(countBtn){countBtn.addEventListener('click',function(){
+  countBtn.innerHTML='গোনা হচ্ছে…';countBtn.disabled=true;
+  document.getElementById('mainForm').requestSubmit(countBtn);
+});}
+var back=document.getElementById('dialogBack');
+if(delBtn&&back){delBtn.addEventListener('click',function(e){
+  e.preventDefault();
+  var list=document.getElementById('dialogList');list.innerHTML='';
+  var any=false;
+  document.querySelectorAll('.folder-card input[type=checkbox]:checked').forEach(function(cb){
+    any=true;
+    var d=document.createElement('div');
+    d.innerHTML=cb.closest('.folder-card').querySelector('.f-icon').innerHTML+'<span>'+cb.dataset.name+'</span>'+(cb.dataset.count?'<span class="n">'+cb.dataset.count+'</span>':'');
+    list.appendChild(d);
+  });
+  var am=document.getElementById('allMailCb');
+  if(am&&am.checked){any=true;var d2=document.createElement('div');d2.innerHTML='<span>All Mail</span>';list.appendChild(d2);}
+  var t=document.createElement('div');
+  t.innerHTML=document.getElementById('trashIcon').innerHTML+'<span>Trash</span>'+(document.getElementById('trashCount').dataset.count?'<span class="n">'+document.getElementById('trashCount').dataset.count+'</span>':'');
+  list.appendChild(t);
+  if(!any){alert('কোনো ফোল্ডার বেছে নাওনি। আগে অন্তত একটা ফোল্ডারে টিক দাও।');return;}
+  back.classList.add('open');
+});}
+var noBtn=document.getElementById('dialogNo'),yesBtn=document.getElementById('dialogYes');
+if(noBtn){noBtn.addEventListener('click',function(){back.classList.remove('open');});}
+if(yesBtn){yesBtn.addEventListener('click',function(){
+  back.classList.remove('open');
+  delBtn.innerHTML='মুছা হচ্ছে…';delBtn.disabled=true;
+  document.getElementById('deleteNote').style.display='block';
+  document.getElementById('mainForm').requestSubmit(delBtn);
+});}
+if(back){back.addEventListener('click',function(e){if(e.target===back)back.classList.remove('open');});}
+</script>
 """
 
-CHECKBOXES_HTML = """
-<p><b>যা যা মুছতে চাও, টিক দাও:</b></p>
-<label class="folder"><input type="checkbox" name="target_inbox" value="1" checked> Inbox</label>
-<label class="folder"><input type="checkbox" name="target_sent" value="1" checked> Sent</label>
-<label class="folder"><input type="checkbox" name="target_spam" value="1" checked> Spam</label>
-<label class="folder"><input type="checkbox" name="target_chats" value="1" checked> Chats</label>
-<label class="folder"><input type="checkbox" name="include_all_mail" value="1"> All Mail-ও স্থায়ীভাবে মুছে ফেলো</label>
+
+def hero_html():
+    chips = "".join(
+        f'<span class="chip">{icon(ic, 16)}{name}</span>'
+        for _, name, _, ic in FOLDERS
+    ) + f'<span class="chip">{icon(ICON_TRASH, 16)}Trash</span>'
+    return f"""
+<div class="hero"><div class="hero-strip"></div><div class="hero-in">
+<div class="hero-top">
+<div class="hero-icon">{icon(ICON_TRASH, 28)}</div>
+<div>
+<h1>LOKI - Gmail Cleaner</h1>
+<p class="hero-sub">এক ক্লিকে আপনার Gmail-এর সব মেইল পরিষ্কার করুন — ট্র্যাশসহ স্থায়ীভাবে।</p>
+</div>
+</div>
+<div class="chips">{chips}</div>
+<div class="hero-note">{icon(ICON_SHIELD_CHECK, 20)}<span>আপনার অ্যাপ পাসওয়ার্ড কোথাও সেভ হয় না — শুধু এই একবারের কাজের জন্য মেমরিতে থাকে, কাজ শেষ হলেই মুছে যায়। যে কেউ নিজের অ্যাকাউন্ট দিয়ে নিজের মেইল পরিষ্কার করতে পারবেন।</span></div>
+</div></div>
 """
+
+
+def step_head(num_bn, title, hint=""):
+    hint_html = f"<p>{hint}</p>" if hint else ""
+    return f'<div class="step-head"><div class="step-num">{num_bn}</div><div><h2>{title}</h2>{hint_html}</div></div>'
+
+
+def help_html():
+    return f"""
+<div class="help">
+<h2>সাহায্য ও নির্দেশনা</h2>
+<details><summary>অ্যাপ পাসওয়ার্ড কীভাবে বানাবেন?{icon(ICON_CHEVRON, 20)}</summary>
+<div class="help-body"><ol>
+<li>Google অ্যাকাউন্টে 2-Step Verification চালু করুন।</li>
+<li>Google Account &gt; Security &gt; App passwords-এ যান।</li>
+<li>Mail বেছে নিয়ে ১৬ অক্ষরের কোডটা বানান, তারপর উপরে বসান।</li>
+</ol></div></details>
+<details><summary>Gmail-এর IMAP সেটিংস ঠিক করুন{icon(ICON_CHEVRON, 20)}</summary>
+<div class="help-body"><ul>
+<li>Gmail Settings &gt; See all settings &gt; Forwarding and POP/IMAP &gt; Enable IMAP করুন।</li>
+<li>Auto-Expunge off রাখুন।</li>
+<li>“Move the message to the Trash” বেছে নিয়ে Save Changes করুন।</li>
+</ul></div></details>
+<details><summary>আমার পাসওয়ার্ড কি নিরাপদ?{icon(ICON_CHEVRON, 20)}</summary>
+<div class="help-body">অ্যাপ পাসওয়ার্ড কোথাও সেভ হয় না — শুধু এই একবারের কাজের জন্য মেমরিতে থাকে, কাজ শেষ হলেই মুছে যায়। তবু কাজ শেষে Google অ্যাকাউন্ট থেকে অ্যাপ পাসওয়ার্ডটা revoke করে দেওয়া ভালো। অ্যাপ পাসওয়ার্ড কাউকে দেবেন না, চ্যাটেও পাঠাবেন না।</div></details>
+</div>
+<div class="footer">LOKI - Gmail Cleaner</div>
+"""
+
+
+def render_page(email="", app_password="", targets=None, include_all=False,
+                counts=None, error="", result=None):
+    if targets is None:
+        targets = {"inbox", "sent", "spam", "chats"}
+    body = ['<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">',
+            '<meta name="viewport" content="width=device-width, initial-scale=1">',
+            '<title>LOKI - Gmail Cleaner</title>',
+            '<link rel="preconnect" href="https://fonts.googleapis.com">',
+            '<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">',
+            f"<style>{CSS}</style></head><body><div class=\"wrap\">",
+            hero_html()]
+
+    if result is not None:
+        total = sum(result.values())
+        rows = ""
+        for key, name, _, ic in FOLDERS:
+            rows += (f'<div>{icon(ic, 20)}<span>{name}</span>'
+                     f'<span class="n">{bn_num(result[key + "_deleted"])}টি মুছে গেছে</span></div>')
+        rows += (f'<div>{icon(ICON_TRASH, 20)}<span>Trash</span>'
+                 f'<span class="n">{bn_num(result["trash_deleted"])}টি মুছে গেছে</span></div>')
+        if result["all_mail_deleted"]:
+            rows += (f'<div>{icon(ICON_MAIL, 20)}<span>All Mail</span>'
+                     f'<span class="n">{bn_num(result["all_mail_deleted"])}টি মুছে গেছে</span></div>')
+        body.append(f"""
+<div class="card">
+<div class="success-head">{icon(ICON_CHECK_CIRCLE, 28)}<span>হয়ে গেছে! মোট {bn_num(total)}টি মেইল স্থায়ীভাবে মুছে গেছে।</span></div>
+<div class="result-list">{rows}</div>
+<p class="field-note" style="margin-top:14px">Gmail-এ গিয়ে একবার চেক করে নিন। কাজ শেষ — এখন Google অ্যাকাউন্ট থেকে অ্যাপ পাসওয়ার্ডটা revoke করে দেওয়া ভালো।</p>
+<a class="again-btn" href="/">আরেকটি অ্যাকাউন্ট পরিষ্কার করুন</a>
+</div>
+""")
+        body.append(help_html())
+        body.append("</div></body></html>")
+        return "".join(body)
+
+    # ধাপ ১
+    body.append(step_head("১", "আপনার Gmail ও অ্যাপ পাসওয়ার্ড", "লাগবে শুধু এই দুটো তথ্য"))
+    error_html = f'<div class="error-box">{html.escape(error)}</div>' if error else ""
+    body.append(f"""
+<form id="mainForm" method="post">
+<div class="card">
+<div class="field">
+<label for="email">Gmail ঠিকানা</label>
+<div class="input-box">{icon(ICON_MAIL, 20)}<input id="email" name="email" type="email" required placeholder="name@gmail.com" value="{html.escape(email)}"></div>
+</div>
+<div class="field">
+<label for="appPassword">অ্যাপ পাসওয়ার্ড</label>
+<div class="input-box">{icon(ICON_KEY, 20)}<input id="appPassword" name="app_password" type="password" required autocomplete="off" placeholder="abcd efgh ijkl mnop" value="{html.escape(app_password)}"><button type="button" class="eye-btn" id="eyeBtn" aria-label="পাসওয়ার্ড দেখান/লুকান">{icon(ICON_EYE, 20)}</button></div>
+<p class="field-note">Google-এর দেওয়া ১৬ অক্ষরের কোড। স্পেসসহ বা স্পেস ছাড়া — দুইভাবেই চলবে।</p>
+</div>
+{error_html}
+</div>
+""")
+
+    # ধাপ ২
+    body.append(step_head("২", "কোন ফোল্ডারগুলো মুছবেন", "যেগুলো মুছতে চান সেগুলো বেছে নিন"))
+    cards = ""
+    for key, name, desc, ic in FOLDERS:
+        sel = key in targets
+        badge = ""
+        count_attr = ""
+        if counts is not None:
+            badge = f'<span class="count-badge">{bn_num(counts[key])}টি মেইল</span>'
+            count_attr = f' data-count="{bn_num(counts[key])}টি"'
+        cards += f"""
+<label class="folder-card{' selected' if sel else ''}">
+<span class="f-icon">{icon(ic, 28)}</span>
+<input type="checkbox" name="target_{key}" value="1" data-name="{name}"{count_attr}{' checked' if sel else ''}>
+<div class="f-name">{name}</div>
+<div class="f-desc">{desc}</div>
+{badge}
+</label>"""
+    trash_badge = ""
+    trash_count_attr = ""
+    if counts is not None:
+        trash_badge = f'<span class="count-badge">{bn_num(counts["trash"])}টি মেইল</span>'
+        trash_count_attr = f' data-count="{bn_num(counts["trash"])}টি"'
+    all_badge = ""
+    if counts is not None:
+        all_badge = f'<span class="count-badge">{bn_num(counts["all_mail"])}টি মেইল</span>'
+    total_line = ""
+    if counts is not None:
+        total = sum(counts[k] for k in targets) + counts["trash"]
+        if include_all:
+            total += counts["all_mail"]
+        total_line = f'<p class="count-total">মোট {bn_num(total)}টি মেইল — {html.escape(email)}</p>'
+    body.append(f"""
+<div class="grid">{cards}</div>
+<div class="dashed-card" style="cursor:default">
+<span class="dashed-icon" id="trashIcon">{icon(ICON_TRASH, 22)}</span>
+<div>
+<div class="d-name">Trash {icon(ICON_LOCK, 14)}</div>
+<div class="d-desc">Always emptied permanently at the end — this is the real permanent delete</div>
+</div>
+<span id="trashCount"{trash_count_attr}></span>{trash_badge}
+</div>
+<label class="dashed-card">
+<span class="dashed-icon">{icon(ICON_MAIL, 22)}</span>
+<div>
+<div class="d-name">All Mail</div>
+<div class="d-desc">সব মেইলও স্থায়ীভাবে মুছে ফেলুন (ঐচ্ছিক)</div>
+</div>
+{all_badge}
+<input type="checkbox" id="allMailCb" name="include_all_mail" value="1"{' checked' if include_all else ''}>
+</label>
+<button class="count-btn" id="countBtn" type="submit" formaction="/count">{icon(ICON_LIST, 20)}আগে গুনে দেখুন — কতগুলো মেইল আছে</button>
+{total_line}
+""")
+
+    # ধাপ ৩
+    body.append(step_head("৩", "সব মুছে ফেলুন"))
+    body.append(f"""
+<div class="warn">{icon(ICON_ALERT, 22)}<span>সাবধান: একবার মুছলে এই মেইলগুলো <b>কোনোভাবেই ফেরত পাওয়া যাবে না</b>। ট্র্যাশ খালি হওয়া মানেই স্থায়ীভাবে শেষ।</span></div>
+<label class="understand">
+<input type="checkbox" id="understand" name="understand" value="1">
+<span>আমি বুঝেছি — বেছে নেওয়া ফোল্ডারের সব মেইল আর ট্র্যাশের সবকিছু স্থায়ীভাবে মুছে যাবে।</span>
+</label>
+<button class="delete-btn" id="deleteBtn" type="submit" formaction="/delete" disabled>{icon(ICON_TRASH, 22)}সব মেইল মুছে ফেলুন</button>
+<p class="delete-note" id="deleteNote">মেইল বেশি হলে কয়েক মিনিট লাগতে পারে — এই পেজটি বন্ধ করবেন না।</p>
+</form>
+<div class="dialog-back" id="dialogBack">
+<div class="dialog">
+<div class="dialog-icon">{icon(ICON_ALERT, 26)}</div>
+<h3>সত্যিই সব মুছে ফেলবেন?</h3>
+<p>{html.escape(email) if email else 'আপনার Gmail'} থেকে নিচের ফোল্ডারগুলোর সব মেইল স্থায়ীভাবে মুছে যাবে। এটা আর ফেরত আসবে না।</p>
+<div class="dialog-list" id="dialogList"></div>
+<div class="dialog-btns">
+<button type="button" class="btn-back" id="dialogNo">না, ফিরে যাই</button>
+<button type="button" class="btn-yes" id="dialogYes">{icon(ICON_TRASH, 18)}হ্যাঁ, মুছুন</button>
+</div>
+</div>
+</div>
+""")
+    body.append(help_html())
+    body.append("</div>")
+    body.append(JS)
+    body.append("</body></html>")
+    return "".join(body)
 
 
 def targets_from_form(form):
     t = set()
-    if form.get("target_inbox", [""])[0] == "1":
-        t.add("inbox")
-    if form.get("target_sent", [""])[0] == "1":
-        t.add("sent")
-    if form.get("target_spam", [""])[0] == "1":
-        t.add("spam")
-    if form.get("target_chats", [""])[0] == "1":
-        t.add("chats")
+    for key, _, _, _ in FOLDERS:
+        if form.get(f"target_{key}", [""])[0] == "1":
+            t.add(key)
     return t
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        self.send_html(PAGE_TOP + """
-<div class="box">
-<form method="post" action="/count">
-<label class="field">Gmail ঠিকানা</label>
-<input name="email" type="email" required placeholder="rafi.xtq@gmail.com">
-<label class="field">App Password (16 অক্ষর)</label>
-<input name="app_password" type="password" required autocomplete="off" placeholder="xxxx xxxx xxxx xxxx">
-""" + CHECKBOXES_HTML + """
-<button class="safe" type="submit">কতগুলো মেইল আছে দেখো</button>
-</form>
-</div>
-<p>App Password: Google Account &gt; Security &gt; 2-Step Verification &gt; App passwords &gt; Mail।</p>
-<p>Gmail-এ IMAP চালু করো: Gmail Settings &gt; See all settings &gt; Forwarding and POP/IMAP &gt; Enable IMAP।</p>
-""" + PAGE_BOTTOM)
+        self.send_html(render_page())
 
     def do_POST(self):
         length = int(self.headers.get("Content-Length", 0))
@@ -283,73 +594,40 @@ class Handler(BaseHTTPRequestHandler):
 
         if self.path == "/count":
             try:
-                c = get_counts(email, app_password)
+                counts = get_counts(email, app_password)
             except Exception as e:
-                self.send_html(PAGE_TOP + f"<p><b>লগইন হয়নি:</b> {html.escape(str(e))}</p><p>App Password ঠিক আছে কিনা, IMAP চালু আছে কিনা দেখো।</p><p><a href='/'>ফিরে যাও</a></p>" + PAGE_BOTTOM)
+                self.send_html(render_page(
+                    email=email, targets=targets, include_all=include_all,
+                    error=f"লগইন হয়নি: {e} — অ্যাপ পাসওয়ার্ড ঠিক আছে কিনা, IMAP চালু আছে কিনা দেখুন।"))
                 return
-            # টিকগুলো ধরে রাখার জন্য checked অ্যাট্রিবিউট বানাও
-            def chk(name):
-                return "checked" if name in targets else ""
-            all_chk = "checked" if include_all else ""
-            self.send_html(PAGE_TOP + f"""
-<div class="box">
-<h2>এখন যা আছে</h2>
-<p>Inbox: <b>{c['inbox']}</b> টা</p>
-<p>Sent ({html.escape(c['sent_folder'])}): <b>{c['sent']}</b> টা</p>
-<p>Spam ({html.escape(c['spam_folder'])}): <b>{c['spam']}</b> টা</p>
-<p>Chats ({html.escape(c['chats_folder'])}): <b>{c['chats']}</b> টা</p>
-<p>Trash ({html.escape(c['trash_folder'])}): <b>{c['trash']}</b> টা</p>
-<p>All Mail: <b>{c['all_mail']}</b> টা</p>
-</div>
-<div class="box">
-<form method="post" action="/delete" onsubmit="return confirm('সত্যিই সব মুছে ফেলবে? এটা আর ফেরত আসবে না।');">
-<input type="hidden" name="email" value="{html.escape(email)}">
-<input type="hidden" name="app_password" value="{html.escape(app_password)}">
-<p><b>যা যা মুছতে চাও, টিক দাও:</b></p>
-<label class="folder"><input type="checkbox" name="target_inbox" value="1" {chk('inbox')}> Inbox</label>
-<label class="folder"><input type="checkbox" name="target_sent" value="1" {chk('sent')}> Sent</label>
-<label class="folder"><input type="checkbox" name="target_spam" value="1" {chk('spam')}> Spam</label>
-<label class="folder"><input type="checkbox" name="target_chats" value="1" {chk('chats')}> Chats</label>
-<label class="folder"><input type="checkbox" name="include_all_mail" value="1" {all_chk}> All Mail-ও স্থায়ীভাবে মুছে ফেলো</label>
-<p>মুছে ফেলার জন্য নিচে <b>DELETE</b> লিখো:</p>
-<input name="confirm" required placeholder="DELETE">
-<button type="submit">সবকিছু একসাথে ক্লিন করো</button>
-</form>
-<p><small> Trash সবসময় শেষে স্থায়ীভাবে খালি হবে।</small></p>
-</div>
-<p><a href='/'>ফিরে যাও</a></p>
-""" + PAGE_BOTTOM)
+            self.send_html(render_page(
+                email=email, app_password=app_password, targets=targets,
+                include_all=include_all, counts=counts))
             return
 
         if self.path == "/delete":
-            confirm = form.get("confirm", [""])[0].strip()
-            if confirm != "DELETE":
-                self.send_html(PAGE_TOP + "<p>DELETE লেখোনি, তাই কিছু মুছিনি।</p><p><a href='/'>ফিরে যাও</a></p>" + PAGE_BOTTOM)
+            if form.get("understand", [""])[0] != "1":
+                self.send_html(render_page(
+                    email=email, targets=targets, include_all=include_all,
+                    error="“আমি বুঝেছি” ঘরে টিক দেননি, তাই কিছু মুছিনি।"))
                 return
             if not targets and not include_all:
-                self.send_html(PAGE_TOP + "<p>কিছু টিক দাওনি, তাই কিছু মুছিনি।</p><p><a href='/'>ফিরে যাও</a></p>" + PAGE_BOTTOM)
+                self.send_html(render_page(
+                    email=email, targets=targets, include_all=include_all,
+                    error="কোনো ফোল্ডার বেছে নেননি, তাই কিছু মুছিনি।"))
                 return
             try:
-                r = clean_all(email, app_password, targets=targets, include_all_mail=include_all)
+                result = clean_all(email, app_password, targets=targets,
+                                   include_all_mail=include_all)
             except Exception as e:
-                self.send_html(PAGE_TOP + f"<p><b>মোছা যায়নি:</b> {html.escape(str(e))}</p><p><a href='/'>ফিরে যাও</a></p>" + PAGE_BOTTOM)
+                self.send_html(render_page(
+                    email=email, targets=targets, include_all=include_all,
+                    error=f"মোছা যায়নি: {e}"))
                 return
-            self.send_html(PAGE_TOP + f"""
-<div class="box">
-<h2>হয়ে গেছে</h2>
-<p>Inbox থেকে মুছেছে: <b>{r['inbox_deleted']}</b> টা</p>
-<p>Sent থেকে মুছেছে: <b>{r['sent_deleted']}</b> টা</p>
-<p>Spam থেকে মুছেছে: <b>{r['spam_deleted']}</b> টা</p>
-<p>Chats থেকে মুছেছে: <b>{r['chats_deleted']}</b> টা</p>
-<p>Trash থেকে স্থায়ীভাবে মুছেছে: <b>{r['trash_deleted']}</b> টা</p>
-<p>All Mail থেকে মুছেছে: <b>{r['all_mail_deleted']}</b> টা</p>
-<p>Gmail-এ গিয়ে একবার চেক করে নাও।</p>
-</div>
-<p><a href='/'>ফিরে যাও</a></p>
-""" + PAGE_BOTTOM)
+            self.send_html(render_page(result=result))
             return
 
-        self.send_html(PAGE_TOP + "<p>ঠিকানা চিনতে পারিনি।</p>" + PAGE_BOTTOM)
+        self.send_html(render_page(error="ঠিকানা চিনতে পারিনি।"))
 
     def send_html(self, text):
         data = text.encode()
