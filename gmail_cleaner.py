@@ -594,7 +594,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         trash_count_attr = f' data-count="{counts["trash"]} mails"'
     all_badge = ""
     if counts is not None:
-        all_badge = f'<span class="count-badge">{counts["all_mail"]} mails</span>'
+        all_badge = f'<span class="count-badge">{counts["all_mail"]} mail</span>'
     total_line = ""
     if counts is not None:
         total = sum(counts[k] for k in targets) + counts["trash"]
@@ -605,7 +605,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
 <div class="grid">{cards}<label class="folder-card{' selected' if include_all else ''}">
 <span class="f-icon">{icon(ICON_MAIL, 16)}</span>
 <input type="checkbox" id="allMailCb" name="include_all_mail" value="1" data-name="All Mail"{' data-count="' + str(counts["all_mail"]) + ' mails"' if counts is not None else ''}{' checked' if include_all else ''}>
-<div class="f-name">All Mail{" &nbsp;·&nbsp;" if all_badge else ""}{all_badge}</div>
+<div class="f-name">Total Mail{" &nbsp;-&nbsp;" if all_badge else ""}{all_badge}</div>
 <div class="f-desc">Permanently delete all mails</div>
 </label></div>
 <button class="count-btn" id="countBtn" type="submit" formaction="/count">{icon(ICON_LIST, 20)}Count first — how many mails?</button>
