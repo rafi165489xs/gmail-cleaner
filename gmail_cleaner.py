@@ -369,7 +369,8 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .help details[open] summary svg{transform:rotate(180deg)}
 .help .help-body{padding:0 16px 16px;color:var(--muted);font-size:14px}
 .help .help-body ol,.help .help-body ul{margin-left:20px}
-.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:36px;font-weight:700}
+.footer-box{background:rgba(255,255,255,.08);border:3.5px solid #ffffff;border-radius:16px;padding:18px;margin-top:36px;text-align:center}
+.footer{text-align:center;color:var(--muted);font-size:15px;font-weight:800}
 .wa-contact{text-align:center;margin-top:10px;font-size:13px;font-weight:700}.wa-contact a{display:inline-flex;align-items:center;gap:7px;color:var(--muted);text-decoration:none}.wa-contact a:hover{color:#1da851}.wa-contact svg{width:18px;height:18px;flex:none}
 .dialog-back{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:50}
 @media(min-width:640px){.dialog-back{align-items:center}}
@@ -529,8 +530,8 @@ def help_html():
 <details><summary>আমার পাসওয়ার্ড কি নিরাপদ?{icon(ICON_CHEVRON, 20)}</summary>
 <div class="help-body">অ্যাপ পাসওয়ার্ড কোথাও সেভ হয় না — শুধু এই একবারের কাজের জন্য মেমরিতে থাকে, কাজ শেষ হলেই মুছে যায়। তবু কাজ শেষে Google অ্যাকাউন্ট থেকে অ্যাপ পাসওয়ার্ডটা revoke করে দেওয়া ভালো। অ্যাপ পাসওয়ার্ড কাউকে দেবেন না, চ্যাটেও পাঠাবেন না।</div></details>
 </div>
-<div class="footer">Made by LOKI for Gmail Cleaner</div>
-<div class="wa-contact"><a href="https://wa.me/8801341572367" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><path fill="#fff" transform="translate(4.2 4.2) scale(0.65)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><span>Contact: +8801341-572367</span></a></div>
+<div class="footer-box"><div class="footer">Made by LOKI for Gmail Cleaner</div>
+<div class="wa-contact"><a href="https://wa.me/8801341572367" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><path fill="#fff" transform="translate(4.2 4.2) scale(0.65)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><span>Contact: +8801341-572367</span></a></div></div>
 """
 
 
@@ -717,8 +718,8 @@ def page_shell(inner):
 <style>{CSS}</style></head><body><div class="wrap">
 {hero_html()}
 {inner}
-<div class="footer">Made by LOKI for Gmail Cleaner</div>
-<div class="wa-contact"><a href="https://wa.me/8801341572367" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><path fill="#fff" transform="translate(4.2 4.2) scale(0.65)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><span>Contact: +8801341-572367</span></a></div>
+<div class="footer-box"><div class="footer">Made by LOKI for Gmail Cleaner</div>
+<div class="wa-contact"><a href="https://wa.me/8801341572367" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><path fill="#fff" transform="translate(4.2 4.2) scale(0.65)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><span>Contact: +8801341-572367</span></a></div></div>
 </div></body></html>"""
 
 
