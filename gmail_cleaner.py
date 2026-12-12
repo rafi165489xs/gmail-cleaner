@@ -392,7 +392,7 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .success-head{display:flex;gap:12px;align-items:center;font-weight:700;font-size:17px}
 .success-head svg{color:var(--green);flex:none}
 .result-list{margin-top:16px;border-top:1px solid var(--border)}
-.result-list div{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--border);font-weight:600;font-size:14px}
+.result-list div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 2px;border-bottom:1px solid var(--border);font-weight:600;font-size:14px}
 .result-list svg{color:var(--red)}
 .result-list .n{margin-left:auto;color:var(--muted);font-weight:500}
 .again-btn{display:block;text-align:center;width:100%;margin-top:18px;background:var(--card);border:3.5px solid #ffffff;border-radius:14px;padding:13px;font-weight:600;color:var(--text);text-decoration:none}
@@ -838,10 +838,15 @@ def render_admin_panel(users, message=""):
             lim = int(_rec.get("limit", 0) or 0) if isinstance(_rec, dict) else 0
             limit_text = f" · {user_clean_count(name)}/{lim} Gmail clean" if lim else ""
             rows += f"""
-<div style="display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--border)">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 2px;border-bottom:1px solid var(--border)">
 <span style="font-weight:700">{html.escape(name)}</span>
 <span class="field-note" style="margin:0">{exp_text}{limit_text}</span>
 <a href="/history?user={html.escape(name)}" style="margin-left:auto;background:rgba(255,255,255,.16);color:var(--text);border-radius:8px;padding:7px 14px;font-weight:700;text-decoration:none;font-size:14px">History দেখুন</a>
+<form method="post" action="/admin/limit" style="display:flex;gap:6px;align-items:center" onsubmit="return confirm('{html.escape(name)} user-এর limit বদলাবে?')">
+<input type="hidden" name="username" value="{html.escape(name)}">
+<input name="limit" type="number" min="0" required placeholder="নতুন limit" style="background:rgba(255,255,255,.10);border:2px solid #ffffff;border-radius:8px;padding:6px 10px;color:var(--text);font-family:inherit;width:110px">
+<button type="submit" style="background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;border:0;border-radius:8px;padding:7px 14px;font-weight:800;cursor:pointer;font-family:inherit">Limit বাড়াও</button>
+</form>
 <form method="post" action="/admin/password" style="display:flex;gap:6px;align-items:center" onsubmit="return confirm('{html.escape(name)} user-এর password বদলাবে?')">
 <input type="hidden" name="username" value="{html.escape(name)}">
 <input name="password" type="text" required placeholder="নতুন password" style="background:rgba(255,255,255,.10);border:2px solid #ffffff;border-radius:8px;padding:6px 10px;color:var(--text);font-family:inherit;width:130px">
@@ -1011,7 +1016,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_html(render_admin_login(error="Admin password ঠিক হয়নি।"))
             return
 
-        if self.path in ("/admin/add", "/admin/delete", "/admin/password"):
+        if self.path in ("/admin/add", "/admin/delete", "/admin/password", "/admin/limit"):
             if not self.is_admin():
                 self.send_html(render_admin_login())
                 return
@@ -1041,6 +1046,19 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_html(render_admin_panel(users, message=f"{username} user-এর password বদলে গেছে।"))
                 else:
                     self.send_html(render_admin_panel(users, message="নতুন password দাও।"))
+            elif self.path == "/admin/limit":
+                try:
+                    limit = max(0, int(form.get("limit", ["0"])[0] or 0))
+                except ValueError:
+                    limit = 0
+                if username in users:
+                    rec = users[username] if isinstance(users[username], dict) else {"pw": users[username], "expires": 0, "limit": 0}
+                    rec["limit"] = limit
+                    users[username] = rec
+                    save_users(users)
+                    self.send_html(render_admin_panel(users, message=f"{username} user-এর limit এখন {limit}টি Gmail।" if limit else f"{username} user-এর limit তুলে দেওয়া হয়েছে।"))
+                else:
+                    self.send_html(render_admin_panel(users, message="User পাওয়া যায়নি।"))
             else:
                 users.pop(username, None)
                 save_users(users)
