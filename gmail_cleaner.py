@@ -540,7 +540,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         body.append(f'<div style="display:flex;align-items:stretch;gap:8px;margin:10px 0 6px">'
                     f'<div class="card" style="{_box};color:var(--text)"><span>User: <b style="color:#ff3b30">{html.escape(username)}</b></span></div>'
                     f'<div class="card" style="{_box};color:var(--text)">{_limit_text}</div>'
-                    f'<a href="/logout" class="card" style="{_box};color:var(--red);text-decoration:none">Logout</a></div>')
+                    f'<a href="/logout" class="card" style="{_box};color:#ff3b30;text-decoration:none">Logout</a></div>')
 
     if result is not None:
         total = sum(result.values())
