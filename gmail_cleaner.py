@@ -885,7 +885,7 @@ def render_admin_panel(users, message=""):
 </div>
 <div class="card" style="margin-top:16px">
 <h2 style="font-size:17px;font-weight:700;margin-bottom:6px">সব User ({bn_num(len(users))} জন)</h2>
-<input id="user-search" type="text" placeholder="🔍 Username search করো..." oninput="var q=this.value.toLowerCase();document.querySelectorAll('details[data-user]').forEach(function(d){d.style.display=d.getAttribute('data-user').toLowerCase().includes(q)?'':'none'})" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.10);border:2px solid #ffffff;border-radius:12px;padding:12px 16px;color:var(--text);font-family:inherit;margin-bottom:8px">
+<input id="user-search" type="text" placeholder="🔍 Username search করো..." oninput="var q=this.value.toLowerCase();document.querySelectorAll('details[data-user]').forEach(function(d){{d.style.display=d.getAttribute('data-user').toLowerCase().includes(q)?'':'none'}})" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.10);border:2px solid #ffffff;border-radius:12px;padding:12px 16px;color:var(--text);font-family:inherit;margin-bottom:8px">
 {rows}
 <p class="field-note" style="margin-top:12px">খেয়াল রেখো: Render-এর ফ্রি সার্ভারে ফাইল স্থায়ীভাবে থাকে না, নতুন deploy দিলে user তালিকা মুছে যেতে পারে। তখন এখান থেকে আবার user বানিয়ে দিলেই হবে।</p>
 </div>
