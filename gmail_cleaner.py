@@ -873,7 +873,7 @@ def render_admin_panel(users, message=""):
 </div>
 <div class="field">
 <label for="newLimit">How many Gmails can clean</label>
-<div class="input-box">{icon(ICON_MAIL, 16)}<input id="newLimit" name="limit" type="number" min="0"></div>
+<div class="input-box">{icon(ICON_MAIL, 16)}<input id="newLimit" name="limit" type="number" min="0" required></div>
 <p class="field-note">0 means no limit, can clean as many as wanted.</p>
 <p class="field-note">Give this username and password to the user. They can clean as many Gmails as the limit you set.</p>
 {msg_html}
@@ -1027,8 +1027,8 @@ class Handler(BaseHTTPRequestHandler):
             username = form.get("username", [""])[0].strip()
             if self.path == "/admin/add":
                 password = form.get("password", [""])[0]
-                if not username or not password:
-                    self.send_html(render_admin_panel(users, message="Give both username and password."))
+                if not username or not password or not str(form.get("limit", [""])[0]).strip():
+                    self.send_html(render_admin_panel(users, message="Give username, password and Gmail limit."))
                     return
                 expires = 0
                 try:
