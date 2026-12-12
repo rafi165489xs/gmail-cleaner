@@ -464,33 +464,6 @@ if(countBtn){countBtn.addEventListener('click',function(){
   countBtn.innerHTML='Counting…';countBtn.disabled=true;
   document.getElementById('mainForm').requestSubmit(countBtn);
 });}
-var back=document.getElementById('dialogBack');
-if(delBtn&&back){delBtn.addEventListener('click',function(e){
-  e.preventDefault();
-  var list=document.getElementById('dialogList');list.innerHTML='';
-  var any=false;
-  document.querySelectorAll('.folder-card input[type=checkbox]:checked').forEach(function(cb){
-    any=true;
-    var d=document.createElement('div');
-    d.innerHTML=cb.closest('.folder-card').querySelector('.f-icon').innerHTML+'<span>'+cb.dataset.name+'</span>'+(cb.dataset.count?'<span class="n">'+cb.dataset.count+'</span>':'');
-    list.appendChild(d);
-  });
-  var ti=document.getElementById('trashIcon'),tc=document.getElementById('trashCount');
-  if(ti){var t=document.createElement('div');
-  t.innerHTML=ti.innerHTML+'<span>Trash</span>'+((tc&&tc.dataset.count)?'<span class="n">'+tc.dataset.count+'</span>':'');
-  list.appendChild(t);}
-  if(!any){alert('No folder selected. Tick at least one folder first.');return;}
-  back.classList.add('open');
-});}
-var noBtn=document.getElementById('dialogNo'),yesBtn=document.getElementById('dialogYes');
-if(noBtn){noBtn.addEventListener('click',function(){back.classList.remove('open');});}
-if(yesBtn){yesBtn.addEventListener('click',function(){
-  back.classList.remove('open');
-  delBtn.innerHTML='Deleting…';delBtn.disabled=true;
-  document.getElementById('deleteNote').style.display='block';
-  document.getElementById('mainForm').requestSubmit(delBtn);
-});}
-if(back){back.addEventListener('click',function(e){if(e.target===back)back.classList.remove('open');});}
 </script>
 """
 
