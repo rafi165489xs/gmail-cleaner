@@ -346,7 +346,7 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .dashed-card .count-badge{margin-top:0;margin-left:auto;flex:none}
 .dashed-card input[type=checkbox]{width:24px;height:24px;flex:none;appearance:none;-webkit-appearance:none;border:2px solid var(--border);border-radius:6px;background:var(--card);cursor:pointer}
 .dashed-card input[type=checkbox]:checked{background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--red)}
-.count-btn{width:100%;margin-top:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;font-size:15px;font-weight:600;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;box-shadow:var(--shadow)}
+.count-btn{width:100%;margin-top:14px;background:linear-gradient(90deg,rgba(0,229,255,.22),rgba(0,120,255,.22));border-radius:14px;padding:16px;font-size:19px;font-weight:800;letter-spacing:.2px;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;box-shadow:var(--shadow)}
 .count-btn:hover{border-color:var(--muted)}
 .count-total{text-align:center;color:var(--muted);font-size:14px;margin-top:10px}
 .warn{background:var(--warn-bg);border:1px solid var(--warn-border);color:var(--warn-text);border-radius:16px;padding:16px;display:flex;gap:12px;font-size:15px}
