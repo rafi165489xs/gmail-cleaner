@@ -34,6 +34,7 @@ ACCESS_PASSWORD = os.environ.get("ACCESS_PASSWORD", "")
 # Admin /admin পেজ থেকে user বানাতে পারবে, user login করে টুলটা ব্যবহার করবে।
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 USERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "users.json")
+HISTORY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "history.json")
 
 
 def access_token():
@@ -549,7 +550,8 @@ def render_page(email="", app_password="", targets=None, include_all=True,
     if username:
         body.append(f'<div style="display:flex;align-items:stretch;gap:10px;margin:10px 0 6px">'
                     f'<div class="card" style="display:flex;align-items:center;padding:14px 20px"><span style="color:var(--muted);font-size:15px">User: <b style="color:var(--text)">{html.escape(username)}</b></span></div>'
-                    f'<a href="/logout" class="card" style="margin-left:auto;display:flex;align-items:center;padding:14px 20px;color:var(--red);font-weight:700;text-decoration:none;font-size:15px">Logout</a></div>')
+                    f'<a href="/history" class="card" style="margin-left:auto;display:flex;align-items:center;padding:14px 20px;color:var(--text);font-weight:700;text-decoration:none;font-size:15px">History</a>'
+                    f'<a href="/logout" class="card" style="display:flex;align-items:center;padding:14px 20px;color:var(--red);font-weight:700;text-decoration:none;font-size:15px">Logout</a></div>')
         _, account_expires = user_record(load_users(), username)
         if account_expires:
             body.append(f'''<div class="card" style="padding:16px 14px;margin:10px 0 6px;text-align:center;font-weight:700;color:var(--text)">Your time left: <span id="expiryCountdown">Calculating...</span></div>
@@ -763,6 +765,63 @@ def render_user_login(error=""):
 """)
 
 
+
+def load_history():
+    try:
+        with open(HISTORY_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def log_history(username, email, result):
+    try:
+        items = load_history()
+        items.insert(0, {
+            "time": int(time.time()),
+            "user": username or "Admin",
+            "gmail": email,
+            "inbox": result.get("inbox_deleted", 0),
+            "sent": result.get("sent_deleted", 0),
+            "spam": result.get("spam_deleted", 0),
+            "chats": result.get("chats_deleted", 0),
+            "trash": result.get("trash_deleted", 0),
+            "all_mail": result.get("all_mail_deleted", 0),
+        })
+        with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+            json.dump(items[:200], f)
+    except Exception:
+        pass
+
+
+def render_history():
+    items = load_history()
+    if items:
+        rows = ""
+        for it in items:
+            total = sum(it.get(k, 0) for k in ("inbox", "sent", "spam", "chats", "trash", "all_mail"))
+            when = time.strftime("%d %b %Y, %I:%M %p", time.localtime(it.get("time", 0)))
+            chips = "".join(
+                f'<span style="background:rgba(255,255,255,.16);border-radius:999px;padding:5px 12px;font-weight:700">{label} {it.get(key, 0)} deleted</span>'
+                for label, key in (("Inbox", "inbox"), ("Sent", "sent"), ("Spam", "spam"),
+                                   ("Chats", "chats"), ("Trash", "trash"), ("All Mail", "all_mail")))
+            rows += f"""
+<div style="border-top:1px solid var(--border);padding:14px 2px">
+<div style="font-weight:800">User: {html.escape(str(it.get('user', '')))} &nbsp;·&nbsp; <span style="opacity:.85;font-weight:600">{when}</span></div>
+<div style="opacity:.95;margin-top:4px">Gmail: {html.escape(str(it.get('gmail', '')))}</div>
+<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">{chips}</div>
+<div style="margin-top:8px;font-weight:800;color:var(--green)">Total {total} mails deleted</div>
+</div>"""
+    else:
+        rows = '<p class="field-note">এখনো কোনো history নেই। কেউ মেইল মুছলেই এখানে দেখা যাবে।</p>'
+    return page_shell(f"""
+<div class="step-head"><div class="step-num">★</div><div><h2>History</h2><p>কে, কোন Gmail দিয়ে, কয়টা মেইল ডিলিট করেছে</p></div></div>
+<div class="card">{rows}</div>
+<a class="again-btn" href="/" style="color:#ff4d4d;font-weight:800">ফিরে যাও</a>
+""")
+
+
 def render_admin_login(error=""):
     error_html = f'<div class="error-box">{html.escape(error)}</div>' if error else ""
     return page_shell(f"""
@@ -808,6 +867,7 @@ def render_admin_panel(users, message=""):
         rows = '<p class="field-note">এখনো কোনো user নেই। উপরে থেকে প্রথম user বানাও।</p>'
     return page_shell(f"""
 <div class="step-head"><div class="step-num">★</div><div><h2>Admin Panel</h2><p>এখান থেকে user বানাও, user login করে Gmail clean করতে পারবে</p></div></div>
+<a class="again-btn" href="/history" style="color:#ff4d4d;font-weight:800;margin:0 0 14px">History দেখো</a>
 <div class="card">
 <form method="post" action="/admin/add">
 <div class="field">
@@ -921,6 +981,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_html(render_admin_panel(load_users()))
             else:
                 self.send_html(render_admin_login())
+            return
+        if self.path == "/history":
+            if self.has_access() or self.is_admin():
+                self.send_html(render_history())
+            else:
+                self.send_html(self.login_page())
             return
         if self.path == "/logout":
             self.send_response(303)
@@ -1038,6 +1104,7 @@ class Handler(BaseHTTPRequestHandler):
                     email=email, targets=targets, include_all=include_all,
                     error=f"মোছা যায়নি: {e}"))
                 return
+            log_history(self.current_user() or ('Admin' if self.is_admin() else ''), email, result)
             self.send_html(render_page(result=result, username=self.current_user() or ('Admin' if self.is_admin() else '')))
             return
 
