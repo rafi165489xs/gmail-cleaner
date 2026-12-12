@@ -866,7 +866,7 @@ def render_admin_panel(users, message=""):
         rows = '<p class="field-note">No users yet. Create the first user above.</p>'
     return page_shell(f"""
 <div class="step-head"><div class="step-num">★</div><div><h2>Admin Panel</h2><p>Create users here, users can login and clean Gmail</p></div></div>
-<a class="again-btn" href="/history?from=admin" style="color:#ff4d4d;font-weight:800;margin:0 0 14px">View History</a>
+<a class="again-btn" href="/history?from=admin" style="color:#ff4d4d;font-weight:800;margin:0 0 14px">All History</a>
 <div class="card">
 <form method="post" action="/admin/add">
 <div class="field">
