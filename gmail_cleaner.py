@@ -426,7 +426,7 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .input-box:focus-within{background:#ffffff}
 .step-num{background:#ffffff;color:#2b1055}
 .folder-card.selected{background:rgba(255,94,98,.32)}
-.count-badge{background:rgba(255,255,255,.24);color:#ffffff}
+.count-badge{background:transparent;color:#ffffff}
 .dashed-icon,.dialog-icon{background:rgba(255,94,98,.32);color:#ffb3b5}
 .dialog{background:rgba(30,24,48,.94);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.25);color:#ffffff}
 .btn-back{background:rgba(255,255,255,.14)}
