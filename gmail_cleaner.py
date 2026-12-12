@@ -551,7 +551,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         _limit = int(_rec.get("limit", 0) or 0) if isinstance(_rec, dict) else 0
         if _limit:
             _used = user_clean_count(username)
-            body.append(f'<div class="card" style="padding:16px 14px;margin:10px 0 6px;text-align:center;font-weight:700;color:var(--text)">Gmail clean limit: {_used} / {_limit} &nbsp;·&nbsp; Left {max(0, _limit - _used)}</div>')
+            body.append(f'<div class="card" style="padding:7px 14px;margin:10px auto 6px;text-align:center;font-weight:700;color:var(--text);font-size:13px;width:fit-content">Gmail clean limit: {_used} / {_limit} &nbsp;·&nbsp; Left {max(0, _limit - _used)}</div>')
 
     if result is not None:
         total = sum(result.values())
