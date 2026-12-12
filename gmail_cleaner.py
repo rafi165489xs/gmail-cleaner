@@ -337,7 +337,7 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .folder-card.selected .f-icon{color:var(--red)}
 .folder-card input[type=checkbox]{position:absolute;top:12px;right:12px;width:24px;height:24px;appearance:none;-webkit-appearance:none;border:2px solid var(--border);border-radius:6px;background:var(--card);cursor:pointer}
 .folder-card input[type=checkbox]:checked{background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--red)}
-.count-badge{display:inline-block;margin-top:8px;background:var(--input);color:var(--muted);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
+.count-badge{display:inline-block;margin-left:10px;background:transparent;color:var(--text);font-size:16px;font-weight:800}
 .dashed-card{display:flex;gap:14px;align-items:center;background:var(--card);border:1.5px dashed var(--red);border-radius:16px;padding:16px;margin-top:12px;cursor:pointer}
 .dashed-icon{width:44px;height:44px;flex:none;background:var(--pink);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--red)}
 .dashed-card .d-name{font-weight:700;display:flex;align-items:center;gap:6px}
@@ -609,9 +609,8 @@ def render_page(email="", app_password="", targets=None, include_all=True,
 <label class="folder-card{' selected' if sel else ''}">
 <span class="f-icon">{icon(ic, 16)}</span>
 <input type="checkbox" name="target_{key}" value="1" data-name="{name}"{count_attr}{' checked' if sel else ''}>
-<div class="f-name">{name}</div>
+<div class="f-name">{name}{" &nbsp;·&nbsp;" if badge else ""}{badge}</div>
 <div class="f-desc">{desc}</div>
-{badge}
 </label>"""
     trash_badge = ""
     trash_count_attr = ""
@@ -631,9 +630,8 @@ def render_page(email="", app_password="", targets=None, include_all=True,
 <div class="grid">{cards}<label class="folder-card{' selected' if include_all else ''}">
 <span class="f-icon">{icon(ICON_MAIL, 16)}</span>
 <input type="checkbox" id="allMailCb" name="include_all_mail" value="1" data-name="All Mail"{' data-count="' + str(counts["all_mail"]) + ' mails"' if counts is not None else ''}{' checked' if include_all else ''}>
-<div class="f-name">All Mail</div>
+<div class="f-name">All Mail{" &nbsp;·&nbsp;" if all_badge else ""}{all_badge}</div>
 <div class="f-desc">Permanently delete all mails</div>
-{all_badge}
 </label></div>
 <div class="dashed-card" style="cursor:default">
 <span class="dashed-icon" id="trashIcon">{icon(ICON_TRASH, 22)}</span>
