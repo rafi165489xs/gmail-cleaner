@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Gmail Cleaner - লোকাল ওয়েব টুল
+LOKI - Gmail Cleaner - লোকাল ওয়েব টুল
 শুধু তোমার নিজের কম্পিউটারে চলে। অ্যাপ পাসওয়ার্ড কোথাও সেভ হয় না।
 
 ব্যবহার:
@@ -188,35 +188,57 @@ def clean_all(email, app_password, targets=None, include_all_mail=False):
 PAGE_TOP = """<!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gmail Cleaner - লোকাল</title>
+<title>LOKI - Gmail Cleaner</title>
 <style>
-body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.6}
-input,button{font-size:16px;padding:10px;width:100%;box-sizing:border-box;margin:6px 0}
-input[type=checkbox]{width:22px;height:22px;accent-color:#c5221f}
-label{display:block;padding:10px;border:1px solid #ddd;border-radius:8px;margin:6px 0;cursor:pointer}
-button{background:#c5221f;color:#fff;border:0;border-radius:8px;cursor:pointer}
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;max-width:680px;margin:0 auto;padding:0 16px 40px;line-height:1.6;background:#f6f7f9;color:#1f2430}
+.hero{background:linear-gradient(135deg,#141824,#232a3d);color:#fff;border-radius:0 0 20px 20px;padding:36px 24px 28px;margin:0 -16px 20px;text-align:center}
+.hero h1{margin:0 0 8px;font-size:34px;letter-spacing:.5px}
+.hero h1 .loki{color:#ff5a52}
+.hero p{margin:0;color:#c7cdd9}
+.chips{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 14px;font-size:14px}
+.steps{display:flex;gap:10px;justify-content:center;margin:18px 0;flex-wrap:wrap}
+.step{background:#fff;border:1px solid #e3e6ec;border-radius:12px;padding:8px 14px;font-size:14px}
+.step b{display:inline-block;background:#c5221f;color:#fff;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;margin-right:6px}
+input,button{font-size:16px;padding:12px;width:100%;margin:6px 0;border-radius:10px}
+input[type=email],input[type=password],input[name=confirm]{border:1px solid #cfd4de;background:#fff}
+input[type=checkbox]{width:22px;height:22px;accent-color:#c5221f;flex:none}
+label.folder{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #e3e6ec;border-radius:12px;margin:8px 0;cursor:pointer;background:#fff;font-weight:600}
+label.folder:hover{border-color:#c5221f}
+label.field{display:block;font-weight:600;margin-top:12px}
+button{background:#c5221f;color:#fff;border:0;cursor:pointer;font-weight:700}
 button.safe{background:#188038}
-.box{border:1px solid #ddd;border-radius:10px;padding:16px;margin:16px 0}
-.warn{background:#fef3c7;border:1px solid #f59e0b;padding:12px;border-radius:8px}
-small{color:#555}
+.box{background:#fff;border:1px solid #e3e6ec;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 2px 10px rgba(20,24,36,.06)}
+.warn{background:#fef3c7;border:1px solid #f59e0b;padding:14px;border-radius:12px}
+small{color:#5b6270}
+a{color:#c5221f;font-weight:600}
 </style></head><body>
-<h1>Gmail Cleaner</h1>
-<p>এটা শুধু তোমার কম্পিউটারে চলে। পাসওয়ার্ড কোথাও সেভ হয় না।</p>
+<div class="hero">
+<h1><span class="loki">LOKI</span> - Gmail Cleaner</h1>
+<p>নিজের Gmail এক ক্লিকে পরিষ্কার করো। অ্যাপ পাসওয়ার্ড কোথাও সেভ হয় না।</p>
+<div class="chips"><span class="chip">Inbox</span><span class="chip">Sent</span><span class="chip">Spam</span><span class="chip">Chats</span><span class="chip">Trash</span></div>
+</div>
+<div class="steps">
+<span class="step"><b>1</b>তথ্য দাও</span>
+<span class="step"><b>2</b>ফোল্ডার বেছে নাও</span>
+<span class="step"><b>3</b>DELETE লিখে ক্লিন করো</span>
+</div>
 <div class="warn"><b>সাবধান:</b> এটা স্থায়ীভাবে মুছে ফেলে। একবার মুছে গেলে আর ফেরত আসবে না। আগে দরকারি মেইল ব্যাকআপ নিয়ে নাও।</div>
 """
 
 PAGE_BOTTOM = """
-<p><small>শুধু তোমার নিজের Gmail-এর জন্য। App Password কাউকে দেবে না, চ্যাটেও পাঠাবে না।</small></p>
+<p><small>LOKI - Gmail Cleaner · শুধু তোমার নিজের Gmail-এর জন্য। App Password কাউকে দেবে না, চ্যাটেও পাঠাবে না।</small></p>
 </body></html>
 """
 
 CHECKBOXES_HTML = """
 <p><b>যা যা মুছতে চাও, টিক দাও:</b></p>
-<label><input type="checkbox" name="target_inbox" value="1" checked> Inbox</label>
-<label><input type="checkbox" name="target_sent" value="1" checked> Sent</label>
-<label><input type="checkbox" name="target_spam" value="1" checked> Spam</label>
-<label><input type="checkbox" name="target_chats" value="1" checked> Chats</label>
-<label><input type="checkbox" name="include_all_mail" value="1"> All Mail-ও স্থায়ীভাবে মুছে ফেলো</label>
+<label class="folder"><input type="checkbox" name="target_inbox" value="1" checked> Inbox</label>
+<label class="folder"><input type="checkbox" name="target_sent" value="1" checked> Sent</label>
+<label class="folder"><input type="checkbox" name="target_spam" value="1" checked> Spam</label>
+<label class="folder"><input type="checkbox" name="target_chats" value="1" checked> Chats</label>
+<label class="folder"><input type="checkbox" name="include_all_mail" value="1"> All Mail-ও স্থায়ীভাবে মুছে ফেলো</label>
 """
 
 
@@ -238,9 +260,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_html(PAGE_TOP + """
 <div class="box">
 <form method="post" action="/count">
-<label>Gmail ঠিকানা</label>
+<label class="field">Gmail ঠিকানা</label>
 <input name="email" type="email" required placeholder="rafi.xtq@gmail.com">
-<label>App Password (16 অক্ষর)</label>
+<label class="field">App Password (16 অক্ষর)</label>
 <input name="app_password" type="password" required autocomplete="off" placeholder="xxxx xxxx xxxx xxxx">
 """ + CHECKBOXES_HTML + """
 <button class="safe" type="submit">কতগুলো মেইল আছে দেখো</button>
@@ -284,11 +306,11 @@ class Handler(BaseHTTPRequestHandler):
 <input type="hidden" name="email" value="{html.escape(email)}">
 <input type="hidden" name="app_password" value="{html.escape(app_password)}">
 <p><b>যা যা মুছতে চাও, টিক দাও:</b></p>
-<label><input type="checkbox" name="target_inbox" value="1" {chk('inbox')}> Inbox</label>
-<label><input type="checkbox" name="target_sent" value="1" {chk('sent')}> Sent</label>
-<label><input type="checkbox" name="target_spam" value="1" {chk('spam')}> Spam</label>
-<label><input type="checkbox" name="target_chats" value="1" {chk('chats')}> Chats</label>
-<label><input type="checkbox" name="include_all_mail" value="1" {all_chk}> All Mail-ও স্থায়ীভাবে মুছে ফেলো</label>
+<label class="folder"><input type="checkbox" name="target_inbox" value="1" {chk('inbox')}> Inbox</label>
+<label class="folder"><input type="checkbox" name="target_sent" value="1" {chk('sent')}> Sent</label>
+<label class="folder"><input type="checkbox" name="target_spam" value="1" {chk('spam')}> Spam</label>
+<label class="folder"><input type="checkbox" name="target_chats" value="1" {chk('chats')}> Chats</label>
+<label class="folder"><input type="checkbox" name="include_all_mail" value="1" {all_chk}> All Mail-ও স্থায়ীভাবে মুছে ফেলো</label>
 <p>মুছে ফেলার জন্য নিচে <b>DELETE</b> লিখো:</p>
 <input name="confirm" required placeholder="DELETE">
 <button type="submit">সবকিছু একসাথে ক্লিন করো</button>
