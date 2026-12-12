@@ -275,8 +275,8 @@ FOLDERS = [
 CSS = """
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
---bg:#2b1055;--bg-grad:radial-gradient(900px 560px at 8% -4%,rgba(255,94,98,.85),transparent 62%),radial-gradient(900px 600px at 96% 6%,rgba(124,58,237,.80),transparent 60%),radial-gradient(900px 640px at 50% 112%,rgba(14,165,183,.65),transparent 62%),linear-gradient(160deg,#2b1055,#7597de);--card:rgba(255,255,255,.16);--input:rgba(255,255,255,.88);--text:#ffffff;--muted:rgba(255,255,255,.80);--border:rgba(255,255,255,.35);--red:#ff5e62;--red-dark:#ffd9d9;--pink:rgba(255,94,98,.28);--hero:rgba(20,16,32,.55);--chip:rgba(255,255,255,.16);--hero-text:#ffffff;--hero-muted:rgba(255,255,255,.78);--warn-bg:rgba(254,243,199,.94);--warn-border:#f59e0b;--warn-text:#92400e;--green:#7bf1a8;--green-bg:rgba(37,211,102,.22);--shadow:0 12px 32px rgba(0,0,0,.25)}
-@media (prefers-color-scheme:dark){:root{--bg:#2b1055;--bg-grad:radial-gradient(900px 560px at 8% -4%,rgba(255,94,98,.85),transparent 62%),radial-gradient(900px 600px at 96% 6%,rgba(124,58,237,.80),transparent 60%),radial-gradient(900px 640px at 50% 112%,rgba(14,165,183,.65),transparent 62%),linear-gradient(160deg,#2b1055,#7597de);--card:rgba(255,255,255,.16);--input:rgba(255,255,255,.88);--text:#ffffff;--muted:rgba(255,255,255,.80);--border:rgba(255,255,255,.35);--red:#ff5e62;--red-dark:#ffd9d9;--pink:rgba(255,94,98,.28);--hero:rgba(20,16,32,.55);--chip:rgba(255,255,255,.16);--hero-text:#ffffff;--hero-muted:rgba(255,255,255,.78);--warn-bg:rgba(254,243,199,.94);--warn-border:#f59e0b;--warn-text:#92400e;--green:#7bf1a8;--green-bg:rgba(37,211,102,.22);--shadow:0 12px 32px rgba(0,0,0,.25)}}
+--bg:#2b1055;--bg-grad:radial-gradient(900px 560px at 8% -4%,rgba(255,94,98,.85),transparent 62%),radial-gradient(900px 600px at 96% 6%,rgba(124,58,237,.80),transparent 60%),radial-gradient(900px 640px at 50% 112%,rgba(14,165,183,.65),transparent 62%),linear-gradient(160deg,#2b1055,#7597de);--card:rgba(255,255,255,.16);--input:rgba(255,255,255,.88);--text:#ffffff;--muted:rgba(255,255,255,.95);--border:rgba(255,255,255,.35);--red:#ff5e62;--red-dark:#ffd9d9;--pink:rgba(255,94,98,.28);--hero:rgba(20,16,32,.55);--chip:rgba(255,255,255,.16);--hero-text:#ffffff;--hero-muted:rgba(255,255,255,.95);--warn-bg:rgba(254,243,199,.94);--warn-border:#f59e0b;--warn-text:#92400e;--green:#7bf1a8;--green-bg:rgba(37,211,102,.22);--shadow:0 12px 32px rgba(0,0,0,.25)}
+@media (prefers-color-scheme:dark){:root{--bg:#2b1055;--bg-grad:radial-gradient(900px 560px at 8% -4%,rgba(255,94,98,.85),transparent 62%),radial-gradient(900px 600px at 96% 6%,rgba(124,58,237,.80),transparent 60%),radial-gradient(900px 640px at 50% 112%,rgba(14,165,183,.65),transparent 62%),linear-gradient(160deg,#2b1055,#7597de);--card:rgba(255,255,255,.16);--input:rgba(255,255,255,.88);--text:#ffffff;--muted:rgba(255,255,255,.95);--border:rgba(255,255,255,.35);--red:#ff5e62;--red-dark:#ffd9d9;--pink:rgba(255,94,98,.28);--hero:rgba(20,16,32,.55);--chip:rgba(255,255,255,.16);--hero-text:#ffffff;--hero-muted:rgba(255,255,255,.95);--warn-bg:rgba(254,243,199,.94);--warn-border:#f59e0b;--warn-text:#92400e;--green:#7bf1a8;--green-bg:rgba(37,211,102,.22);--shadow:0 12px 32px rgba(0,0,0,.25)}}
 body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg-grad);background-attachment:fixed;min-height:100vh;color:var(--text);line-height:1.6}
 .wrap{max-width:672px;margin:0 auto;padding:16px 16px 64px}
 @media(min-width:640px){.wrap{padding:16px 24px 64px}}
@@ -397,6 +397,10 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .wa-contact a:hover{color:#7bf1a8}
 .card,.folder-card,.understand,.help details,.count-btn{border:3.5px solid #ffffff}
 .folder-card.selected{border-color:#ff5e62}
+.wrap{text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.input-box input,.warn{text-shadow:none}
+.step-head p,.field-note,.folder-card .f-desc,.dashed-card .d-desc,.help .help-body,.hero-sub,.count-total{font-weight:600}
+
 
 
 """
