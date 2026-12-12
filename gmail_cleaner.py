@@ -701,9 +701,10 @@ WELCOME_OVERLAY = """
 <div style="background:linear-gradient(rgba(0,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,.12) 1px,transparent 1px),radial-gradient(300px 180px at 50% 0%,rgba(0,229,255,.35),transparent 65%);background-size:24px 24px,24px 24px,auto;background-color:#04101f;border:3.5px solid #ffffff;border-radius:16px;padding:20px 22px;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5);width:100%;max-width:300px">
 <div style="color:#ffffff;font-size:27px;font-weight:800">Welcome</div>
 <div style="color:#ff6b6e;font-size:24px;font-weight:800;margin-top:2px">Loki Gmail Cleaner</div>
-<button type="button" onclick="document.getElementById('welcomeOverlay').style.display='none'" style="margin-top:14px;background:linear-gradient(90deg,#ff5e62,#ff8a5c);color:#fff;border:none;border-radius:10px;padding:8px 30px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit">OK</button>
+<button type="button" onclick="sessionStorage.setItem('lokiWelcomeSeen','1');document.getElementById('welcomeOverlay').style.display='none'" style="margin-top:14px;background:linear-gradient(90deg,#ff5e62,#ff8a5c);color:#fff;border:none;border-radius:10px;padding:8px 30px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit">OK</button>
 </div>
 </div>
+<script>if(sessionStorage.getItem('lokiWelcomeSeen')){document.getElementById('welcomeOverlay').style.display='none';}</script>
 """
 
 
@@ -713,7 +714,7 @@ def page_shell(inner):
 <title>LOKI - Gmail Cleaner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>{CSS}</style></head><body>{WELCOME_OVERLAY}<div class="wrap">
+<style>{CSS}</style></head><body><div class="wrap">
 {hero_html()}
 {inner}
 <div class="footer">Made by LOKI for Gmail Cleaner</div>
