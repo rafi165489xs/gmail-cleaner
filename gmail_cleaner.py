@@ -840,7 +840,7 @@ def render_admin_panel(users, message=""):
             rows += f"""
 <details data-user="{html.escape(name)}" style="border-bottom:1px solid var(--border);padding:11px 2px">
 <summary style="cursor:pointer;font-weight:800;list-style:none">User: <span style="color:#ff3b30">{html.escape(name)}</span><span class="field-note" style="margin:0">{exp_text}{limit_text}</span> <span style="border:2px solid #ffffff;border-radius:8px;padding:3px 12px;font-size:14px">see more</span></summary>
-<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px">
+<div style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:12px">
 <a href="/history?user={html.escape(name)}" style="background:rgba(255,255,255,.16);color:var(--text);border-radius:8px;padding:7px 14px;font-weight:700;text-decoration:none;font-size:14px">History দেখুন</a>
 <details><summary style="cursor:pointer;list-style:none;background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;border-radius:8px;padding:7px 14px;font-weight:800">Limit বাড়াও</summary><form method="post" action="/admin/limit" style="display:flex;gap:6px;align-items:center" onsubmit="return confirm('{html.escape(name)} user-এর limit বদলাবে?')">
 <input type="hidden" name="username" value="{html.escape(name)}">
