@@ -395,7 +395,7 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .result-list div{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--border);font-weight:600;font-size:14px}
 .result-list svg{color:var(--red)}
 .result-list .n{margin-left:auto;color:var(--muted);font-weight:500}
-.again-btn{display:block;text-align:center;width:100%;margin-top:18px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;font-weight:600;color:var(--text);text-decoration:none}
+.again-btn{display:block;text-align:center;width:100%;margin-top:18px;background:var(--card);border:3.5px solid #ffffff;border-radius:14px;padding:13px;font-weight:600;color:var(--text);text-decoration:none}
 .spin{animation:rot 1s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
 .card,.folder-card,.dashed-card,.understand,.help details,.count-btn,.again-btn,.hero{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
