@@ -341,7 +341,7 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .grid{display:grid;grid-template-columns:1fr;gap:8px}
 .folder-card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px;cursor:pointer;display:block;width:100%}
 .folder-card .f-icon{color:var(--muted)}
-.folder-card .f-name{font-weight:800;font-size:13px;margin-top:2px}
+.folder-card .f-name{font-size:20px;font-weight:800}
 .folder-card .f-desc{color:var(--muted);font-size:11px}
 .folder-card.selected{background:color-mix(in srgb,var(--pink) 55%,var(--card));border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
 .folder-card.selected .f-icon{color:var(--red)}
