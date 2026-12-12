@@ -12,6 +12,7 @@ LOKI - Gmail Cleaner
 """
 
 import imaplib
+import hashlib
 import html
 import os
 import re
@@ -22,6 +23,14 @@ from urllib.parse import parse_qs
 # লোকালে PORT না থাকলে আগের মতো 127.0.0.1:8765-তে চলবে।
 PORT = int(os.environ.get("PORT", 8765))
 HOST = "0.0.0.0" if "PORT" in os.environ else "127.0.0.1"
+
+# সাইটের দরজার পাসওয়ার্ড। Render-এর Environment-এ ACCESS_PASSWORD বসালে
+# পাসওয়ার্ড ছাড়া কেউ টুলটা ব্যবহার করতে পারবে না। না বসালে সাইট খোলা থাকবে।
+ACCESS_PASSWORD = os.environ.get("ACCESS_PASSWORD", "")
+
+
+def access_token():
+    return hashlib.sha256(("loki-cleaner:" + ACCESS_PASSWORD).encode()).hexdigest()
 
 
 def connect(email, app_password):
@@ -571,6 +580,30 @@ def render_page(email="", app_password="", targets=None, include_all=True,
     return "".join(body)
 
 
+def render_login(error=""):
+    error_html = f'<div class="error-box">{html.escape(error)}</div>' if error else ""
+    return f"""<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOKI - Gmail Cleaner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>{CSS}</style></head><body><div class="wrap">
+{hero_html()}
+<div class="card">
+<div class="field">
+<label for="accessPassword">Access Password</label>
+<form method="post" action="/login">
+<div class="input-box">{icon(ICON_LOCK, 20)}<input id="accessPassword" name="access_password" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+<p class="field-note">এই টুলটা শুধু অনুমতি পাওয়া মানুষের জন্য। পাসওয়ার্ডটা যার কাছে আছে, শুধু সে-ই ব্যবহার করতে পারবে।</p>
+{error_html}
+<button class="delete-btn" type="submit" style="margin-top:16px">{icon(ICON_KEY, 20)}ঢুকুন</button>
+</form>
+</div>
+</div>
+<div class="footer">LOKI - Gmail Cleaner</div>
+</div></body></html>"""
+
+
 def targets_from_form(form):
     t = set()
     for key, _, _, _ in FOLDERS:
@@ -580,13 +613,44 @@ def targets_from_form(form):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def has_access(self):
+        if not ACCESS_PASSWORD:
+            return True
+        cookie = self.headers.get("Cookie", "")
+        for part in cookie.split(";"):
+            name, _, value = part.strip().partition("=")
+            if name == "loki_access" and value == access_token():
+                return True
+        return False
+
     def do_GET(self):
+        if not self.has_access():
+            self.send_html(render_login())
+            return
         self.send_html(render_page())
 
     def do_POST(self):
         length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(length).decode()
         form = parse_qs(body)
+
+        if self.path == "/login":
+            given = form.get("access_password", [""])[0]
+            if ACCESS_PASSWORD and given == ACCESS_PASSWORD:
+                self.send_response(303)
+                self.send_header("Location", "/")
+                self.send_header(
+                    "Set-Cookie",
+                    f"loki_access={access_token()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+            else:
+                self.send_html(render_login(error="পাসওয়ার্ড ঠিক হয়নি। আবার চেষ্টা করুন।"))
+            return
+
+        if not self.has_access():
+            self.send_html(render_login())
+            return
         email = form.get("email", [""])[0].strip()
         app_password = form.get("app_password", [""])[0].strip().replace(" ", "")
         targets = targets_from_form(form)
