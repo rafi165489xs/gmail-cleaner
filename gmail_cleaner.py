@@ -772,7 +772,7 @@ def log_history(username, email, result):
         pass
 
 
-def render_history(only_user=None):
+def render_history(only_user=None, back="/"):
     items = load_history()
     if only_user is not None:
         items = [it for it in items if it.get("user") == only_user]
@@ -803,7 +803,7 @@ def render_history(only_user=None):
     return page_shell(f"""
 <div class="step-head"><div class="step-num">★</div><div><h2>History</h2><p>Who deleted how many mails with which Gmail</p></div></div>
 <div class="card">{summary}{rows}</div>
-<a class="again-btn" href="/" style="color:#ff4d4d;font-weight:800">Go back</a>
+<a class="again-btn" href="{back}" style="color:#ff4d4d;font-weight:800">Go back</a>
 """)
 
 
@@ -960,9 +960,9 @@ class Handler(BaseHTTPRequestHandler):
             q = parse_qs(urlparse(self.path).query)
             target = q.get("user", [""])[0]
             if self.is_admin() and target:
-                self.send_html(render_history(only_user=target))
+                self.send_html(render_history(only_user=target, back="/admin"))
             elif self.is_admin() and not self.current_user():
-                self.send_html(render_history())
+                self.send_html(render_history(back="/admin"))
             elif self.current_user():
                 self.send_html(render_history(only_user=self.current_user()))
             else:
