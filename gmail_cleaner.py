@@ -319,7 +319,7 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:20px}
 .field{margin-bottom:16px}
 .field:last-child{margin-bottom:0}
-.field label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.field label{display:block;font-weight:700;font-size:18px;margin-bottom:8px}
 .input-box{display:flex;align-items:center;gap:8px;background:var(--input);border:1px solid var(--border);border-radius:12px;padding:0 12px}
 .input-box svg{color:var(--muted);flex:none}
 .input-box input{flex:1;border:0;background:transparent;padding:12px 0;font-size:16px;color:var(--text);outline:none;font-family:inherit;min-width:0}
