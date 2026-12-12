@@ -795,8 +795,10 @@ def log_history(username, email, result):
         pass
 
 
-def render_history():
+def render_history(only_user=None):
     items = load_history()
+    if only_user is not None:
+        items = [it for it in items if it.get("user") == only_user]
     if items:
         rows = ""
         for it in items:
@@ -983,8 +985,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_html(render_admin_login())
             return
         if self.path == "/history":
-            if self.has_access() or self.is_admin():
+            if self.is_admin() and not self.current_user():
                 self.send_html(render_history())
+            elif self.current_user():
+                self.send_html(render_history(only_user=self.current_user()))
             else:
                 self.send_html(self.login_page())
             return
