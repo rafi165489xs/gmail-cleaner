@@ -524,8 +524,6 @@ def help_html():
 <li>Auto-Expunge off রাখুন।</li>
 <li>“Move the message to the Trash” বেছে নিয়ে Save Changes করুন।</li>
 </ul></div></details>
-<details><summary>আমার পাসওয়ার্ড কি নিরাপদ?{icon(ICON_CHEVRON, 20)}</summary>
-<div class="help-body">অ্যাপ পাসওয়ার্ড কোথাও সেভ হয় না — শুধু এই একবারের কাজের জন্য মেমরিতে থাকে, কাজ শেষ হলেই মুছে যায়। তবু কাজ শেষে Google অ্যাকাউন্ট থেকে অ্যাপ পাসওয়ার্ডটা revoke করে দেওয়া ভালো। অ্যাপ পাসওয়ার্ড কাউকে দেবেন না, চ্যাটেও পাঠাবেন না।</div></details>
 </div>
 <div class="footer-box"><div class="footer">Made by LOKI for Gmail Cleaner</div>
 <div class="wa-contact"><a href="https://wa.me/8801341572367" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><path fill="#fff" transform="translate(4.2 4.2) scale(0.65)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><span>Admin contact: +8801341-572367</span></a></div><div class="wa-contact"><a href="https://wa.me/8801408814659" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><path fill="#fff" transform="translate(4.2 4.2) scale(0.65)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><span>Admin contact: +8801408-814659</span></a></div></div>
