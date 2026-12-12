@@ -328,11 +328,11 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .field-note{color:var(--muted);font-size:13px;margin-top:6px}
 .error-box{background:var(--pink);color:var(--red-dark);border-radius:12px;padding:12px 14px;margin-top:16px;font-size:14px;font-weight:500}
 @media (prefers-color-scheme:dark){.error-box{color:#f28b82}}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.folder-card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:16px;cursor:pointer;display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.folder-card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:10px 12px;cursor:pointer;display:block}
 .folder-card .f-icon{color:var(--muted)}
-.folder-card .f-name{font-weight:700;font-size:16px;margin-top:8px}
-.folder-card .f-desc{color:var(--muted);font-size:13px}
+.folder-card .f-name{font-weight:800;font-size:14px;margin-top:4px}
+.folder-card .f-desc{color:var(--muted);font-size:12px}
 .folder-card.selected{background:color-mix(in srgb,var(--pink) 55%,var(--card));border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
 .folder-card.selected .f-icon{color:var(--red)}
 .folder-card input[type=checkbox]{position:absolute;top:12px;right:12px;width:24px;height:24px;appearance:none;-webkit-appearance:none;border:2px solid var(--border);border-radius:6px;background:var(--card);cursor:pointer}
@@ -607,7 +607,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
             count_attr = f' data-count="{counts[key]} mails"'
         cards += f"""
 <label class="folder-card{' selected' if sel else ''}">
-<span class="f-icon">{icon(ic, 28)}</span>
+<span class="f-icon">{icon(ic, 20)}</span>
 <input type="checkbox" name="target_{key}" value="1" data-name="{name}"{count_attr}{' checked' if sel else ''}>
 <div class="f-name">{name}</div>
 <div class="f-desc">{desc}</div>
@@ -629,7 +629,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         total_line = f'<p class="count-total">মোট {total} mails — {html.escape(email)}</p>'
     body.append(f"""
 <div class="grid">{cards}<label class="folder-card{' selected' if include_all else ''}">
-<span class="f-icon">{icon(ICON_MAIL, 28)}</span>
+<span class="f-icon">{icon(ICON_MAIL, 20)}</span>
 <input type="checkbox" id="allMailCb" name="include_all_mail" value="1" data-name="All Mail"{' data-count="' + str(counts["all_mail"]) + ' mails"' if counts is not None else ''}{' checked' if include_all else ''}>
 <div class="f-name">All Mail</div>
 <div class="f-desc">সব মেইল স্থায়ীভাবে মুছে ফেলুন</div>
