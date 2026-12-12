@@ -53,9 +53,9 @@ def load_users():
             users = {}
             for name, rec in data.items():
                 if isinstance(rec, dict):
-                    users[name] = {"pw": rec.get("pw", ""), "expires": int(rec.get("expires", 0) or 0)}
+                    users[name] = {"pw": rec.get("pw", ""), "expires": int(rec.get("expires", 0) or 0), "limit": int(rec.get("limit", 0) or 0)}
                 else:
-                    users[name] = {"pw": rec, "expires": 0}
+                    users[name] = {"pw": rec, "expires": 0, "limit": 0}
             return users
     except Exception:
         pass
@@ -64,7 +64,7 @@ def load_users():
     for pair in os.environ.get("APP_USERS", "").split(","):
         name, _, pw = pair.strip().partition(":")
         if name and pw:
-            users[name] = {"pw": hash_pw(pw), "expires": 0}
+            users[name] = {"pw": hash_pw(pw), "expires": 0, "limit": 0}
     return users
 
 
@@ -553,6 +553,11 @@ def render_page(email="", app_password="", targets=None, include_all=True,
                     f'<a href="/history" class="card" style="margin-left:auto;display:flex;align-items:center;padding:14px 20px;color:var(--text);font-weight:700;text-decoration:none;font-size:15px">History</a>'
                     f'<a href="/logout" class="card" style="display:flex;align-items:center;padding:14px 20px;color:var(--red);font-weight:700;text-decoration:none;font-size:15px">Logout</a></div>')
         _, account_expires = user_record(load_users(), username)
+        _rec = load_users().get(username) or {}
+        _limit = int(_rec.get("limit", 0) or 0) if isinstance(_rec, dict) else 0
+        if _limit:
+            _used = user_clean_count(username)
+            body.append(f'<div class="card" style="padding:16px 14px;margin:10px 0 6px;text-align:center;font-weight:700;color:var(--text)">Gmail clean limit: {_used} / {_limit} &nbsp;·&nbsp; বাকি {max(0, _limit - _used)}টি</div>')
         if account_expires:
             body.append(f'''<div class="card" style="padding:16px 14px;margin:10px 0 6px;text-align:center;font-weight:700;color:var(--text)">Your time left: <span id="expiryCountdown">Calculating...</span></div>
 <script>
@@ -775,6 +780,10 @@ def load_history():
         return []
 
 
+def user_clean_count(username):
+    return sum(1 for it in load_history() if it.get("user") == username)
+
+
 def log_history(username, email, result):
     try:
         items = load_history()
@@ -862,10 +871,13 @@ def render_admin_panel(users, message=""):
             else:
                 left = (exp - int(time.time()) + 86399) // 86400
                 exp_text = f"বাকি {bn_num(left)} দিন"
+            _rec = users.get(name) or {}
+            lim = int(_rec.get("limit", 0) or 0) if isinstance(_rec, dict) else 0
+            limit_text = f" · {user_clean_count(name)}/{lim} Gmail clean" if lim else ""
             rows += f"""
 <div style="display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--border)">
 <span style="font-weight:700">{html.escape(name)}</span>
-<span class="field-note" style="margin:0">{exp_text}</span>
+<span class="field-note" style="margin:0">{exp_text}{limit_text}</span>
 <a href="/history?user={html.escape(name)}" style="margin-left:auto;background:rgba(255,255,255,.16);color:var(--text);border-radius:8px;padding:7px 14px;font-weight:700;text-decoration:none;font-size:14px">History দেখুন</a>
 <form method="post" action="/admin/delete" onsubmit="return confirm('{html.escape(name)} user-টা মুছে ফেলবে?')">
 <input type="hidden" name="username" value="{html.escape(name)}">
@@ -894,6 +906,11 @@ def render_admin_panel(users, message=""):
 <input type="hidden" id="newDays" name="days" value="0">
 <div id="dayPanel" class="day-panel" hidden>{day_options}</div>
 </div>
+</div>
+<div class="field">
+<label for="newLimit">কয়টা Gmail clean করতে পারবে</label>
+<div class="input-box">{icon(ICON_MAIL, 20)}<input id="newLimit" name="limit" type="number" min="0" value="0" placeholder="0"></div>
+<p class="field-note">0 দিলে কোনো limit নেই, যত খুশি clean করতে পারবে।</p>
 <script>
 (function(){{
   var btn = document.getElementById("dayBtn"), panel = document.getElementById("dayPanel"),
@@ -1069,9 +1086,13 @@ class Handler(BaseHTTPRequestHandler):
                 except ValueError:
                     days = 0
                 expires = int(time.time()) + days * 86400 if days > 0 else 0
-                users[username] = {"pw": hash_pw(password), "expires": expires}
+                try:
+                    limit = max(0, int(form.get("limit", ["0"])[0] or 0))
+                except ValueError:
+                    limit = 0
+                users[username] = {"pw": hash_pw(password), "expires": expires, "limit": limit}
                 save_users(users)
-                note = f" মেয়াদ {bn_num(days)} দিন।" if days > 0 else " মেয়াদ শেষ হবে না।"
+                note = (f" মেয়াদ {bn_num(days)} দিন।" if days > 0 else " মেয়াদ শেষ হবে না।") + (f" Limit {limit}টি Gmail।" if limit else " Limit নেই।")
                 self.send_html(render_admin_panel(users, message=f"{username} user তৈরি হয়ে গেছে।{note}"))
             else:
                 users.pop(username, None)
@@ -1111,6 +1132,14 @@ class Handler(BaseHTTPRequestHandler):
                     email=email, targets=targets, include_all=include_all,
                     error="কোনো ফোল্ডার বেছে নেননি, তাই কিছু মুছিনি।"))
                 return
+            _cu = self.current_user()
+            if _cu:
+                _rec = load_users().get(_cu) or {}
+                _limit = int(_rec.get("limit", 0) or 0) if isinstance(_rec, dict) else 0
+                if _limit and user_clean_count(_cu) >= _limit:
+                    self.send_html(render_page(username=_cu, email=email, targets=targets, include_all=include_all,
+                        error=f"তোমার Gmail clean limit শেষ ({_limit}টি)। Admin-এর সঙ্গে যোগাযোগ করো।"))
+                    return
             try:
                 result = clean_all(email, app_password, targets=targets,
                                    include_all_mail=include_all)
