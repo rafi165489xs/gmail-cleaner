@@ -275,15 +275,9 @@ FOLDERS = [
 CSS = """
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
---bg:#f4f5f7;--card:#ffffff;--input:#eef0f3;--text:#16181d;--muted:#5b6068;--border:#e2e4e9;
---red:#d93025;--red-dark:#b3261e;--pink:#fce8e6;--hero:#191b20;--chip:#262a31;--hero-text:#f7f7f8;--hero-muted:#b8bcc4;
---warn-bg:#fef3c7;--warn-border:#f59e0b;--warn-text:#92400e;--green:#137333;--green-bg:#e6f4ea;
---shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.05)}
-@media (prefers-color-scheme:dark){:root{
---bg:#101216;--card:#1a1d23;--input:#23272f;--text:#eceef1;--muted:#a3a9b4;--border:#2e333d;
---red:#f28b82;--red-dark:#f28b82;--pink:#3c2a29;--hero:#1d2027;--chip:#2a2e37;
---warn-bg:#3a2f14;--warn-border:#f59e0b;--warn-text:#fbbf24;--green:#81c995;--green-bg:#1e3325}}
-body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+--bg:#2b1055;--bg-grad:radial-gradient(900px 560px at 8% -4%,rgba(255,94,98,.85),transparent 62%),radial-gradient(900px 600px at 96% 6%,rgba(124,58,237,.80),transparent 60%),radial-gradient(900px 640px at 50% 112%,rgba(14,165,183,.65),transparent 62%),linear-gradient(160deg,#2b1055,#7597de);--card:rgba(255,255,255,.16);--input:rgba(255,255,255,.88);--text:#ffffff;--muted:rgba(255,255,255,.80);--border:rgba(255,255,255,.35);--red:#ff5e62;--red-dark:#ffd9d9;--pink:rgba(255,94,98,.28);--hero:rgba(20,16,32,.55);--chip:rgba(255,255,255,.16);--hero-text:#ffffff;--hero-muted:rgba(255,255,255,.78);--warn-bg:rgba(254,243,199,.94);--warn-border:#f59e0b;--warn-text:#92400e;--green:#7bf1a8;--green-bg:rgba(37,211,102,.22);--shadow:0 12px 32px rgba(0,0,0,.25)}
+@media (prefers-color-scheme:dark){:root{--bg:#2b1055;--bg-grad:radial-gradient(900px 560px at 8% -4%,rgba(255,94,98,.85),transparent 62%),radial-gradient(900px 600px at 96% 6%,rgba(124,58,237,.80),transparent 60%),radial-gradient(900px 640px at 50% 112%,rgba(14,165,183,.65),transparent 62%),linear-gradient(160deg,#2b1055,#7597de);--card:rgba(255,255,255,.16);--input:rgba(255,255,255,.88);--text:#ffffff;--muted:rgba(255,255,255,.80);--border:rgba(255,255,255,.35);--red:#ff5e62;--red-dark:#ffd9d9;--pink:rgba(255,94,98,.28);--hero:rgba(20,16,32,.55);--chip:rgba(255,255,255,.16);--hero-text:#ffffff;--hero-muted:rgba(255,255,255,.78);--warn-bg:rgba(254,243,199,.94);--warn-border:#f59e0b;--warn-text:#92400e;--green:#7bf1a8;--green-bg:rgba(37,211,102,.22);--shadow:0 12px 32px rgba(0,0,0,.25)}}
+body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg-grad);background-attachment:fixed;min-height:100vh;color:var(--text);line-height:1.6}
 .wrap{max-width:672px;margin:0 auto;padding:16px 16px 64px}
 @media(min-width:640px){.wrap{padding:16px 24px 64px}}
 .hero{background:var(--hero);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:28px}
@@ -385,6 +379,23 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .again-btn{display:block;text-align:center;width:100%;margin-top:18px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;font-weight:600;color:var(--text);text-decoration:none}
 .spin{animation:rot 1s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
+.card,.folder-card,.dashed-card,.understand,.help details,.count-btn,.again-btn,.hero{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hero{border:1px solid rgba(255,255,255,.28)}
+.input-box input{color:#16181d}
+.input-box svg,.eye-btn{color:#5b6068}
+.input-box:focus-within{background:#ffffff}
+.step-num{background:#ffffff;color:#2b1055}
+.folder-card.selected{background:rgba(255,94,98,.32)}
+.count-badge{background:rgba(255,255,255,.24);color:#ffffff}
+.dashed-icon,.dialog-icon{background:rgba(255,94,98,.32);color:#ffb3b5}
+.dialog{background:rgba(30,24,48,.94);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.25);color:#ffffff}
+.btn-back{background:rgba(255,255,255,.14)}
+.btn-yes,.delete-btn{background:#d93025;color:#ffffff}
+.delete-btn:hover:not(:disabled){background:#b3261e}
+.error-box{color:#ffe1e1}
+.footer,.wa-contact a{color:#ffffff;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.wa-contact a:hover{color:#7bf1a8}
+
 """
 
 JS = """
