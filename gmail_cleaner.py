@@ -17,6 +17,7 @@ import html
 import json
 import os
 import re
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs
 
@@ -48,7 +49,13 @@ def load_users():
         with open(USERS_FILE, encoding="utf-8") as f:
             data = json.load(f)
         if isinstance(data, dict):
-            return data
+            users = {}
+            for name, rec in data.items():
+                if isinstance(rec, dict):
+                    users[name] = {"pw": rec.get("pw", ""), "expires": int(rec.get("expires", 0) or 0)}
+                else:
+                    users[name] = {"pw": rec, "expires": 0}
+            return users
     except Exception:
         pass
     # ফাইল না থাকলে Environment-এর APP_USERS থেকে বানাও: "name:pass,name2:pass2"
@@ -56,8 +63,15 @@ def load_users():
     for pair in os.environ.get("APP_USERS", "").split(","):
         name, _, pw = pair.strip().partition(":")
         if name and pw:
-            users[name] = hash_pw(pw)
+            users[name] = {"pw": hash_pw(pw), "expires": 0}
     return users
+
+
+def user_record(users, name):
+    rec = users.get(name) or {}
+    if isinstance(rec, dict):
+        return rec.get("pw", ""), int(rec.get("expires", 0) or 0)
+    return rec, 0
 
 
 def save_users(users):
@@ -68,12 +82,16 @@ def save_users(users):
         pass
 
 
-def user_token(username, pw_hash):
-    return hashlib.sha256(f"loki-session:{username}:{pw_hash}".encode()).hexdigest()
+USER_SESSION_SECONDS = 30 * 24 * 60 * 60
+ADMIN_SESSION_SECONDS = 30 * 24 * 60 * 60
 
 
-def admin_token():
-    return hashlib.sha256(("loki-admin:" + ADMIN_PASSWORD).encode()).hexdigest()
+def user_token(username, pw_hash, expiry):
+    return hashlib.sha256(f"loki-session:{username}:{pw_hash}:{expiry}".encode()).hexdigest()
+
+
+def admin_token(expiry):
+    return hashlib.sha256(f"loki-admin:{ADMIN_PASSWORD}:{expiry}".encode()).hexdigest()
 
 
 def connect(email, app_password):
@@ -721,13 +739,24 @@ def render_admin_login(error=""):
 
 
 def render_admin_panel(users, message=""):
+    day_options = '<option value="0">মেয়াদ নেই (সবসময় চলবে)</option>' + "".join(
+        f'<option value="{d}">{bn_num(d)} দিন</option>' for d in range(1, 31))
     msg_html = f'<div class="error-box" style="background:var(--green-bg);color:var(--green)">{html.escape(message)}</div>' if message else ""
     if users:
         rows = ""
         for name in sorted(users):
+            _, exp = user_record(users, name)
+            if not exp:
+                exp_text = "মেয়াদ নেই"
+            elif exp <= int(time.time()):
+                exp_text = "মেয়াদ শেষ"
+            else:
+                left = (exp - int(time.time()) + 86399) // 86400
+                exp_text = f"বাকি {bn_num(left)} দিন"
             rows += f"""
 <div style="display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--border)">
 <span style="font-weight:700">{html.escape(name)}</span>
+<span class="field-note" style="margin:0">{exp_text}</span>
 <form method="post" action="/admin/delete" style="margin-left:auto" onsubmit="return confirm('{html.escape(name)} user-টা মুছে ফেলবে?')">
 <input type="hidden" name="username" value="{html.escape(name)}">
 <button type="submit" style="background:var(--pink);color:var(--red);border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit">মুছে ফেলো</button>
@@ -746,7 +775,11 @@ def render_admin_panel(users, message=""):
 <div class="field">
 <label for="newPassword">Password</label>
 <div class="input-box">{icon(ICON_LOCK, 20)}<input id="newPassword" name="password" type="text" required placeholder="password"></div>
-<p class="field-note">এই username আর password-টা user-কে দিয়ে দাও। সে login করলেই Gmail Cleaner পেয়ে যাবে।</p>
+</div>
+<div class="field">
+<label for="newDays">কতদিন চলবে (দিন)</label>
+<div class="input-box">{icon(ICON_KEY, 20)}<select id="newDays" name="days" style="flex:1;background:transparent;border:0;outline:0;color:inherit;font:inherit">{day_options}</select></div>
+<p class="field-note">এই username আর password-টা user-কে দিয়ে দাও। যতদিন বেছে দেবে, ততদিনই সে login করতে পারবে, তারপর মেয়াদ শেষ।</p>
 {msg_html}
 <button class="delete-btn" type="submit" style="margin-top:16px">{icon(ICON_KEY, 20)}User যোগ করো</button>
 </div>
@@ -779,13 +812,21 @@ class Handler(BaseHTTPRequestHandler):
         return result
 
     def is_admin(self):
-        return bool(ADMIN_PASSWORD) and self.cookies().get("loki_admin") == admin_token()
+        if not ADMIN_PASSWORD:
+            return False
+        expiry, _, token = self.cookies().get("loki_admin", "").partition(".")
+        return expiry.isdigit() and int(expiry) > int(time.time()) and token == admin_token(expiry)
 
     def current_user(self):
         raw = self.cookies().get("loki_user", "")
-        username, _, token = raw.partition(".")
+        username, _, rest = raw.partition(".")
+        expiry, _, token = rest.partition(".")
         users = load_users()
-        if username in users and token == user_token(username, users[username]):
+        pw_hash, account_expires = user_record(users, username)
+        now = int(time.time())
+        if (username in users and expiry.isdigit() and int(expiry) > now
+                and (not account_expires or account_expires > now)
+                and token == user_token(username, pw_hash, expiry)):
             return username
         return ""
 
@@ -842,9 +883,13 @@ class Handler(BaseHTTPRequestHandler):
                 username = form.get("username", [""])[0].strip()
                 password = form.get("password", [""])[0]
                 users = load_users()
-                if username in users and users[username] == hash_pw(password):
-                    token = user_token(username, users[username])
-                    self.redirect("/", f"loki_user={username}.{token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000")
+                pw_hash, account_expires = user_record(users, username)
+                if username in users and pw_hash == hash_pw(password) and account_expires and account_expires <= int(time.time()):
+                    self.send_html(render_user_login(error="তোমার মেয়াদ শেষ হয়ে গেছে। Admin-এর সঙ্গে যোগাযোগ করো।"))
+                elif username in users and pw_hash == hash_pw(password):
+                    expiry = int(time.time()) + USER_SESSION_SECONDS
+                    token = user_token(username, pw_hash, expiry)
+                    self.redirect("/", f"loki_user={username}.{expiry}.{token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={USER_SESSION_SECONDS}")
                 else:
                     self.send_html(render_user_login(error="Username বা password ঠিক হয়নি। আবার চেষ্টা করো।"))
             else:
@@ -858,7 +903,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/admin/login":
             given = form.get("admin_password", [""])[0]
             if ADMIN_PASSWORD and given == ADMIN_PASSWORD:
-                self.redirect("/admin", f"loki_admin={admin_token()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000")
+                expiry = int(time.time()) + ADMIN_SESSION_SECONDS
+                self.redirect("/admin", f"loki_admin={expiry}.{admin_token(expiry)}; Path=/; HttpOnly; SameSite=Lax; Max-Age={ADMIN_SESSION_SECONDS}")
             else:
                 self.send_html(render_admin_login(error="Admin password ঠিক হয়নি।"))
             return
@@ -874,9 +920,15 @@ class Handler(BaseHTTPRequestHandler):
                 if not username or not password:
                     self.send_html(render_admin_panel(users, message="Username আর password দুটোই দাও।"))
                     return
-                users[username] = hash_pw(password)
+                try:
+                    days = int(form.get("days", ["0"])[0] or 0)
+                except ValueError:
+                    days = 0
+                expires = int(time.time()) + days * 86400 if days > 0 else 0
+                users[username] = {"pw": hash_pw(password), "expires": expires}
                 save_users(users)
-                self.send_html(render_admin_panel(users, message=f"{username} user তৈরি হয়ে গেছে।"))
+                note = f" মেয়াদ {bn_num(days)} দিন।" if days > 0 else " মেয়াদ শেষ হবে না।"
+                self.send_html(render_admin_panel(users, message=f"{username} user তৈরি হয়ে গেছে।{note}"))
             else:
                 users.pop(username, None)
                 save_users(users)
