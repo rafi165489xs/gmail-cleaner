@@ -19,7 +19,7 @@ import os
 import re
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlparse
 
 # Render-এর মতো হোস্টিংয়ে PORT এনভায়রনমেন্ট থেকে আসে, তখন 0.0.0.0-তে শুনতে হয়।
 # লোকালে PORT না থাকলে আগের মতো 127.0.0.1:8765-তে চলবে।
@@ -817,9 +817,14 @@ def render_history(only_user=None):
 </div>"""
     else:
         rows = '<p class="field-note">এখনো কোনো history নেই। কেউ মেইল মুছলেই এখানে দেখা যাবে।</p>'
+    summary = ""
+    if only_user is not None and items:
+        gmails = len({it.get("gmail", "") for it in items})
+        grand = sum(it.get(k, 0) for it in items for k in ("inbox", "sent", "spam", "chats", "trash", "all_mail"))
+        summary = f'<p style="font-weight:800;color:var(--green);margin:0 0 6px">{gmails}টি Gmail দিয়ে মোট {grand} mails clean করেছে</p>'
     return page_shell(f"""
 <div class="step-head"><div class="step-num">★</div><div><h2>History</h2><p>কে, কোন Gmail দিয়ে, কয়টা মেইল ডিলিট করেছে</p></div></div>
-<div class="card">{rows}</div>
+<div class="card">{summary}{rows}</div>
 <a class="again-btn" href="/" style="color:#ff4d4d;font-weight:800">ফিরে যাও</a>
 """)
 
@@ -860,7 +865,8 @@ def render_admin_panel(users, message=""):
 <div style="display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--border)">
 <span style="font-weight:700">{html.escape(name)}</span>
 <span class="field-note" style="margin:0">{exp_text}</span>
-<form method="post" action="/admin/delete" style="margin-left:auto" onsubmit="return confirm('{html.escape(name)} user-টা মুছে ফেলবে?')">
+<a href="/history?user={html.escape(name)}" style="margin-left:auto;background:rgba(255,255,255,.16);color:var(--text);border-radius:8px;padding:7px 14px;font-weight:700;text-decoration:none;font-size:14px">History দেখুন</a>
+<form method="post" action="/admin/delete" onsubmit="return confirm('{html.escape(name)} user-টা মুছে ফেলবে?')">
 <input type="hidden" name="username" value="{html.escape(name)}">
 <button type="submit" style="background:var(--pink);color:var(--red);border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit">মুছে ফেলো</button>
 </form>
@@ -984,8 +990,12 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.send_html(render_admin_login())
             return
-        if self.path == "/history":
-            if self.is_admin() and not self.current_user():
+        if self.path == "/history" or self.path.startswith("/history?"):
+            q = parse_qs(urlparse(self.path).query)
+            target = q.get("user", [""])[0]
+            if self.is_admin() and target:
+                self.send_html(render_history(only_user=target))
+            elif self.is_admin() and not self.current_user():
                 self.send_html(render_history())
             elif self.current_user():
                 self.send_html(render_history(only_user=self.current_user()))
