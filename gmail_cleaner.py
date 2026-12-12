@@ -475,9 +475,10 @@ if(delBtn&&back){delBtn.addEventListener('click',function(e){
     d.innerHTML=cb.closest('.folder-card').querySelector('.f-icon').innerHTML+'<span>'+cb.dataset.name+'</span>'+(cb.dataset.count?'<span class="n">'+cb.dataset.count+'</span>':'');
     list.appendChild(d);
   });
-  var t=document.createElement('div');
-  t.innerHTML=document.getElementById('trashIcon').innerHTML+'<span>Trash</span>'+(document.getElementById('trashCount').dataset.count?'<span class="n">'+document.getElementById('trashCount').dataset.count+'</span>':'');
-  list.appendChild(t);
+  var ti=document.getElementById('trashIcon'),tc=document.getElementById('trashCount');
+  if(ti){var t=document.createElement('div');
+  t.innerHTML=ti.innerHTML+'<span>Trash</span>'+((tc&&tc.dataset.count)?'<span class="n">'+tc.dataset.count+'</span>':'');
+  list.appendChild(t);}
   if(!any){alert('No folder selected. Tick at least one folder first.');return;}
   back.classList.add('open');
 });}
