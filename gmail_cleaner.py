@@ -494,7 +494,7 @@ def hero_html():
 <div class="hero-top">
 <div class="hero-icon">{icon(ICON_TRASH, 28)}</div>
 <div>
-<h1>LOKI - Gmail Cleaner</h1>
+<h1><a href="/admin" style="color:inherit;text-decoration:none">LOKI</a> - Gmail Cleaner</h1>
 <p class="hero-sub">Clean all mails from your Gmail in one click — permanently, including Trash.</p>
 </div>
 </div>
@@ -734,7 +734,6 @@ def render_user_login(error=""):
 </div>
 </form>
 </div>
-<p class="count-total"><a href="/admin" style="color:var(--muted)">Admin login</a></p>
 """)
 
 
