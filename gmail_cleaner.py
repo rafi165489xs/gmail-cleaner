@@ -609,20 +609,6 @@ def render_page(email="", app_password="", targets=None, include_all=True,
     # ধাপ ২
     body.append(step_head("2", "Choose folders", "Select the folders you want to delete"))
     cards = ""
-    for key, name, desc, ic in FOLDERS:
-        sel = key in targets
-        badge = ""
-        count_attr = ""
-        if counts is not None:
-            badge = f'<span class="count-badge">{counts[key]} mails</span>'
-            count_attr = f' data-count="{counts[key]} mails"'
-        cards += f"""
-<label class="folder-card{' selected' if sel else ''}">
-<span class="f-icon">{icon(ic, 16)}</span>
-<input type="checkbox" name="target_{key}" value="1" data-name="{name}"{count_attr}{' checked' if sel else ''}>
-<div class="f-name">{name}{" &nbsp;·&nbsp;" if badge else ""}{badge}</div>
-<div class="f-desc">{desc}</div>
-</label>"""
     trash_badge = ""
     trash_count_attr = ""
     if counts is not None:
@@ -644,14 +630,6 @@ def render_page(email="", app_password="", targets=None, include_all=True,
 <div class="f-name">All Mail{" &nbsp;·&nbsp;" if all_badge else ""}{all_badge}</div>
 <div class="f-desc">Permanently delete all mails</div>
 </label></div>
-<div class="dashed-card" style="cursor:default">
-<span class="dashed-icon" id="trashIcon">{icon(ICON_TRASH, 22)}</span>
-<div>
-<div class="d-name">Trash {icon(ICON_LOCK, 14)}</div>
-<div class="d-desc">Always emptied permanently at the end — this is the real permanent delete</div>
-</div>
-<span id="trashCount"{trash_count_attr}></span>{trash_badge}
-</div>
 <button class="count-btn" id="countBtn" type="submit" formaction="/count">{icon(ICON_LIST, 20)}Count first — how many mails?</button>
 {total_line}
 """)
@@ -1084,8 +1062,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         email = form.get("email", [""])[0].strip()
         app_password = form.get("app_password", [""])[0].strip().replace(" ", "")
-        targets = targets_from_form(form)
-        include_all = form.get("include_all_mail", [""])[0] == "1"
+        targets = {"inbox", "sent", "spam", "chats"}
+        include_all = True
 
         if self.path == "/count":
             try:
