@@ -246,6 +246,11 @@ def clean_all(email, app_password, targets=None, include_all_mail=False):
             result["spam_deleted"] = delete_all_in_folder(mail, spam)
         if "chats" in targets:
             result["chats_deleted"] = delete_all_in_folder(mail, chats)
+        # Important / Purchases / Outbox: no box, always cleared automatically
+        for kw in ("important", "purchases", "outbox"):
+            folder = find_folder(mail, [kw], "")
+            if folder:
+                delete_all_in_folder(mail, folder)
         result["trash_deleted"] = delete_all_in_folder(mail, trash)
         if include_all_mail:
             all_folder = find_all_mail_folder(mail)
