@@ -838,10 +838,10 @@ def render_admin_panel(users, message=""):
             lim = int(_rec.get("limit", 0) or 0) if isinstance(_rec, dict) else 0
             limit_text = f" · {user_clean_count(name)}/{lim} Gmail clean" if lim else ""
             rows += f"""
-<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 2px;border-bottom:1px solid var(--border)">
-<span style="font-weight:700">{html.escape(name)}</span>
-<span class="field-note" style="margin:0">{exp_text}{limit_text}</span>
-<a href="/history?user={html.escape(name)}" style="margin-left:auto;background:rgba(255,255,255,.16);color:var(--text);border-radius:8px;padding:7px 14px;font-weight:700;text-decoration:none;font-size:14px">History দেখুন</a>
+<details style="border-bottom:1px solid var(--border);padding:11px 2px">
+<summary style="cursor:pointer;font-weight:800;list-style:none">User: <span style="color:#ff3b30">{html.escape(name)}</span><span class="field-note" style="margin:0">{exp_text}{limit_text}</span> ⌄</summary>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px">
+<a href="/history?user={html.escape(name)}" style="background:rgba(255,255,255,.16);color:var(--text);border-radius:8px;padding:7px 14px;font-weight:700;text-decoration:none;font-size:14px">History দেখুন</a>
 <form method="post" action="/admin/limit" style="display:flex;gap:6px;align-items:center" onsubmit="return confirm('{html.escape(name)} user-এর limit বদলাবে?')">
 <input type="hidden" name="username" value="{html.escape(name)}">
 <input name="limit" type="number" min="0" required placeholder="নতুন limit" style="background:rgba(255,255,255,.10);border:2px solid #ffffff;border-radius:8px;padding:6px 10px;color:var(--text);font-family:inherit;width:110px">
@@ -856,7 +856,8 @@ def render_admin_panel(users, message=""):
 <input type="hidden" name="username" value="{html.escape(name)}">
 <button type="submit" style="background:var(--pink);color:var(--red);border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit">মুছে ফেলো</button>
 </form>
-</div>"""
+</div>
+</details>"""
     else:
         rows = '<p class="field-note">এখনো কোনো user নেই। উপরে থেকে প্রথম user বানাও।</p>'
     return page_shell(f"""
