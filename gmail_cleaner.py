@@ -357,8 +357,8 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .help details[open] summary svg{transform:rotate(180deg)}
 .help .help-body{padding:0 16px 16px;color:var(--muted);font-size:14px}
 .help .help-body ol,.help .help-body ul{margin-left:20px}
-.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:36px}
-.wa-contact{text-align:center;margin-top:10px;font-size:13px}.wa-contact a{display:inline-flex;align-items:center;gap:7px;color:var(--muted);text-decoration:none}.wa-contact a:hover{color:#1da851}.wa-contact svg{width:18px;height:18px;flex:none}
+.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:36px;font-weight:700}
+.wa-contact{text-align:center;margin-top:10px;font-size:13px;font-weight:700}.wa-contact a{display:inline-flex;align-items:center;gap:7px;color:var(--muted);text-decoration:none}.wa-contact a:hover{color:#1da851}.wa-contact svg{width:18px;height:18px;flex:none}
 .dialog-back{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:50}
 @media(min-width:640px){.dialog-back{align-items:center}}
 .dialog-back.open{display:flex}
