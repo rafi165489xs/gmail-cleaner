@@ -558,23 +558,6 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         if _limit:
             _used = user_clean_count(username)
             body.append(f'<div class="card" style="padding:16px 14px;margin:10px 0 6px;text-align:center;font-weight:700;color:var(--text)">Gmail clean limit: {_used} / {_limit} &nbsp;·&nbsp; বাকি {max(0, _limit - _used)}টি</div>')
-        if account_expires:
-            body.append(f'''<div class="card" style="padding:16px 14px;margin:10px 0 6px;text-align:center;font-weight:700;color:var(--text)">Your time left: <span id="expiryCountdown">Calculating...</span></div>
-<script>
-(function(){{
-  var end = {account_expires} * 1000;
-  var el = document.getElementById("expiryCountdown");
-  function tick(){{
-    var left = Math.floor((end - Date.now()) / 1000);
-    if (left <= 0) {{ el.textContent = "Your time has expired"; return; }}
-    var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600),
-        m = Math.floor(left % 3600 / 60), sec = left % 60;
-    el.textContent = d + " days " + h + " hours " + m + " minutes " + sec + " seconds";
-    setTimeout(tick, 1000);
-  }}
-  tick();
-}})();
-</script>''')
 
     if result is not None:
         total = sum(result.values())
@@ -863,14 +846,7 @@ def render_admin_panel(users, message=""):
     if users:
         rows = ""
         for name in sorted(users):
-            _, exp = user_record(users, name)
-            if not exp:
-                exp_text = "মেয়াদ নেই"
-            elif exp <= int(time.time()):
-                exp_text = "মেয়াদ শেষ"
-            else:
-                left = (exp - int(time.time()) + 86399) // 86400
-                exp_text = f"বাকি {bn_num(left)} দিন"
+            exp_text = ""
             _rec = users.get(name) or {}
             lim = int(_rec.get("limit", 0) or 0) if isinstance(_rec, dict) else 0
             limit_text = f" · {user_clean_count(name)}/{lim} Gmail clean" if lim else ""
@@ -900,35 +876,10 @@ def render_admin_panel(users, message=""):
 <div class="input-box">{icon(ICON_LOCK, 20)}<input id="newPassword" name="password" type="text" required placeholder="password"></div>
 </div>
 <div class="field">
-<label for="newDays">কতদিন চলবে (দিন)</label>
-<div class="day-dd">
-<button type="button" id="dayBtn" class="input-box day-btn">{icon(ICON_KEY, 20)}<span id="dayLabel">মেয়াদ নেই (সবসময় চলবে)</span><span class="day-arrow">▾</span></button>
-<input type="hidden" id="newDays" name="days" value="0">
-<div id="dayPanel" class="day-panel" hidden>{day_options}</div>
-</div>
-</div>
-<div class="field">
 <label for="newLimit">কয়টা Gmail clean করতে পারবে</label>
 <div class="input-box">{icon(ICON_MAIL, 20)}<input id="newLimit" name="limit" type="number" min="0" value="0" placeholder="0"></div>
 <p class="field-note">0 দিলে কোনো limit নেই, যত খুশি clean করতে পারবে।</p>
-<script>
-(function(){{
-  var btn = document.getElementById("dayBtn"), panel = document.getElementById("dayPanel"),
-      label = document.getElementById("dayLabel"), hidden = document.getElementById("newDays");
-  btn.addEventListener("click", function(e){{ e.stopPropagation(); panel.hidden = !panel.hidden; }});
-  document.addEventListener("click", function(){{ panel.hidden = true; }});
-  panel.querySelectorAll(".day-opt").forEach(function(o){{
-    o.addEventListener("click", function(){{
-      panel.querySelectorAll(".day-opt").forEach(function(x){{ x.classList.remove("sel"); x.textContent = x.textContent.replace(" ✓", ""); }});
-      o.classList.add("sel"); o.textContent = o.textContent + " ✓";
-      label.textContent = o.textContent.replace(" ✓", "");
-      hidden.value = o.getAttribute("data-days");
-      panel.hidden = true;
-    }});
-  }});
-}})();
-</script>
-<p class="field-note">এই username আর password-টা user-কে দিয়ে দাও। যতদিন বেছে দেবে, ততদিনই সে login করতে পারবে, তারপর মেয়াদ শেষ।</p>
+<p class="field-note">এই username আর password-টা user-কে দিয়ে দাও। যতটা Gmail-এর limit দেবে, ততটাই সে clean করতে পারবে।</p>
 {msg_html}
 <button class="delete-btn" type="submit" style="margin-top:16px">{icon(ICON_KEY, 20)}User যোগ করো</button>
 </div>
@@ -974,7 +925,7 @@ class Handler(BaseHTTPRequestHandler):
         pw_hash, account_expires = user_record(users, username)
         now = int(time.time())
         if (username in users and expiry.isdigit() and int(expiry) > now
-                and (not account_expires or account_expires > now)
+               
                 and token == user_token(username, pw_hash, expiry)):
             return username
         return ""
@@ -1045,9 +996,7 @@ class Handler(BaseHTTPRequestHandler):
                 password = form.get("password", [""])[0]
                 users = load_users()
                 pw_hash, account_expires = user_record(users, username)
-                if username in users and pw_hash == hash_pw(password) and account_expires and account_expires <= int(time.time()):
-                    self.send_html(render_user_login(error="তোমার মেয়াদ শেষ হয়ে গেছে। Admin-এর সঙ্গে যোগাযোগ করো।"))
-                elif username in users and pw_hash == hash_pw(password):
+                if username in users and pw_hash == hash_pw(password):
                     expiry = int(time.time()) + USER_SESSION_SECONDS
                     token = user_token(username, pw_hash, expiry)
                     self.redirect("/?welcome=1", f"loki_user={username}.{expiry}.{token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={USER_SESSION_SECONDS}")
@@ -1081,18 +1030,14 @@ class Handler(BaseHTTPRequestHandler):
                 if not username or not password:
                     self.send_html(render_admin_panel(users, message="Username আর password দুটোই দাও।"))
                     return
-                try:
-                    days = int(form.get("days", ["0"])[0] or 0)
-                except ValueError:
-                    days = 0
-                expires = int(time.time()) + days * 86400 if days > 0 else 0
+                expires = 0
                 try:
                     limit = max(0, int(form.get("limit", ["0"])[0] or 0))
                 except ValueError:
                     limit = 0
                 users[username] = {"pw": hash_pw(password), "expires": expires, "limit": limit}
                 save_users(users)
-                note = (f" মেয়াদ {bn_num(days)} দিন।" if days > 0 else " মেয়াদ শেষ হবে না।") + (f" Limit {limit}টি Gmail।" if limit else " Limit নেই।")
+                note = f" Limit {limit}টি Gmail।" if limit else " Limit নেই।"
                 self.send_html(render_admin_panel(users, message=f"{username} user তৈরি হয়ে গেছে।{note}"))
             else:
                 users.pop(username, None)
