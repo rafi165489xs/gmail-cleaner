@@ -585,7 +585,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
 <div class="success-head">{icon(ICON_CHECK_CIRCLE, 28)}<span>হয়ে গেছে! মোট {total} mails স্থায়ীভাবে মুছে গেছে।</span></div>
 <div class="result-list">{rows}</div>
 <p class="field-note" style="margin-top:14px">Gmail-এ গিয়ে একবার চেক করে নিন। কাজ শেষ — এখন Google অ্যাকাউন্ট থেকে অ্যাপ পাসওয়ার্ডটা revoke করে দেওয়া ভালো।</p>
-<a class="again-btn" href="/" style="color:#ff4d4d">আরেকটি অ্যাকাউন্ট পরিষ্কার</a>
+<a class="again-btn" href="/" style="color:#ff4d4d;font-weight:800">আরো আরেকটি অ্যাকাউন্ট পরিষ্কার করুন</a>
 </div>
 """)
         body.append(help_html())
