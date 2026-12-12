@@ -593,14 +593,12 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         trash_badge = f'<span class="count-badge">{counts["trash"]} mails</span>'
         trash_count_attr = f' data-count="{counts["trash"]} mails"'
     all_badge = ""
-    if counts is not None:
-        all_badge = f'<span class="count-badge">{counts["all_mail"]} mail</span>'
     total_line = ""
     if counts is not None:
         total = sum(counts[k] for k in targets) + counts["trash"]
         if include_all:
             total += counts["all_mail"]
-        total_line = f'<p class="count-total">Total {total} mails — {html.escape(email)}</p>'
+        all_badge = f'<span class="count-badge">{total} mail</span>'
     body.append(f"""
 <div class="grid">{cards}<label class="folder-card{' selected' if include_all else ''}">
 <span class="f-icon">{icon(ICON_MAIL, 16)}</span>
