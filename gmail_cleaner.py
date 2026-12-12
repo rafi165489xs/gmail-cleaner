@@ -573,18 +573,18 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         rows = ""
         for key, name, _, ic in FOLDERS:
             rows += (f'<div>{icon(ic, 20)}<span>{name}</span>'
-                     f'<span class="n">{bn_num(result[key + "_deleted"])}টি মুছে গেছে</span></div>')
+                     f'<span class="n">{result[key + "_deleted"]} deleted</span></div>')
         rows += (f'<div>{icon(ICON_TRASH, 20)}<span>Trash</span>'
-                 f'<span class="n">{bn_num(result["trash_deleted"])}টি মুছে গেছে</span></div>')
+                 f'<span class="n">{result["trash_deleted"]} deleted</span></div>')
         if result["all_mail_deleted"]:
             rows += (f'<div>{icon(ICON_MAIL, 20)}<span>All Mail</span>'
-                     f'<span class="n">{bn_num(result["all_mail_deleted"])}টি মুছে গেছে</span></div>')
+                     f'<span class="n">{result["all_mail_deleted"]} deleted</span></div>')
         body.append(f"""
 <div class="card">
-<div class="success-head">{icon(ICON_CHECK_CIRCLE, 28)}<span>হয়ে গেছে! মোট {bn_num(total)}টি মেইল স্থায়ীভাবে মুছে গেছে।</span></div>
+<div class="success-head">{icon(ICON_CHECK_CIRCLE, 28)}<span>হয়ে গেছে! মোট {total} mails স্থায়ীভাবে মুছে গেছে।</span></div>
 <div class="result-list">{rows}</div>
 <p class="field-note" style="margin-top:14px">Gmail-এ গিয়ে একবার চেক করে নিন। কাজ শেষ — এখন Google অ্যাকাউন্ট থেকে অ্যাপ পাসওয়ার্ডটা revoke করে দেওয়া ভালো।</p>
-<a class="again-btn" href="/">আরেকটি অ্যাকাউন্ট পরিষ্কার করুন</a>
+<a class="again-btn" href="/" style="color:#ff4d4d">আরেকটি অ্যাকাউন্ট পরিষ্কার</a>
 </div>
 """)
         body.append(help_html())
@@ -619,7 +619,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         count_attr = ""
         if counts is not None:
             badge = f'<span class="count-badge">{counts[key]} mails</span>'
-            count_attr = f' data-count="{counts[key]}"'
+            count_attr = f' data-count="{counts[key]} mails"'
         cards += f"""
 <label class="folder-card{' selected' if sel else ''}">
 <span class="f-icon">{icon(ic, 28)}</span>
@@ -632,7 +632,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
     trash_count_attr = ""
     if counts is not None:
         trash_badge = f'<span class="count-badge">{counts["trash"]} mails</span>'
-        trash_count_attr = f' data-count="{counts["trash"]}"'
+        trash_count_attr = f' data-count="{counts["trash"]} mails"'
     all_badge = ""
     if counts is not None:
         all_badge = f'<span class="count-badge">{counts["all_mail"]} mails</span>'
