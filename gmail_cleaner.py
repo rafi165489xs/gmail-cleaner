@@ -395,6 +395,9 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .error-box{color:#ffe1e1}
 .footer,.wa-contact a{color:#ffffff;text-shadow:0 1px 6px rgba(0,0,0,.35)}
 .wa-contact a:hover{color:#7bf1a8}
+.card,.folder-card,.understand,.help details,.count-btn{border:3.5px solid #ffffff}
+.folder-card.selected{border-color:#ff5e62}
+
 
 """
 
