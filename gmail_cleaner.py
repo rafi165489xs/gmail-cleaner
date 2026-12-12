@@ -537,8 +537,8 @@ def render_page(email="", app_password="", targets=None, include_all=True,
             f"<style>{CSS}</style></head><body><div class=\"wrap\">",
             hero_html()]
     if username:
-        body.append(f'<div style="display:flex;align-items:center;gap:10px;margin:-8px 0 4px">'
-                    f'<span style="color:var(--muted);font-size:14px">User: <b style="color:var(--text)">{html.escape(username)}</b></span>'
+        body.append(f'<div class="card" style="display:flex;align-items:center;gap:10px;padding:14px;margin:10px 0 6px">'
+                    f'<span style="color:var(--muted);font-size:15px">User: <b style="color:var(--text)">{html.escape(username)}</b></span>'
                     f'<a href="/logout" style="margin-left:auto;background:var(--card);border:1px solid var(--border);color:var(--red);border-radius:10px;padding:7px 16px;font-weight:700;text-decoration:none;font-size:14px">Logout</a></div>')
         _, account_expires = user_record(load_users(), username)
         if account_expires:
