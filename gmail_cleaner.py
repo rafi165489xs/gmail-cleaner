@@ -400,6 +400,8 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .card,.folder-card,.dashed-card,.understand,.help details,.count-btn,.again-btn,.hero{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .hero{border:1px solid rgba(255,255,255,.28)}
 .input-box input{color:#16181d}
+.input-box select{flex:1;border:0;background:transparent;padding:12px 24px 12px 0;font-size:16px;color:#16181d;outline:none;font-family:inherit;min-width:0;appearance:none;-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2316181d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right center}
+.input-box select option{color:#16181d;background:#ffffff;font-size:16px}
 .input-box svg,.eye-btn{color:#5b6068}
 .input-box:focus-within{background:#ffffff}
 .step-num{background:#ffffff;color:#2b1055}
@@ -778,7 +780,7 @@ def render_admin_panel(users, message=""):
 </div>
 <div class="field">
 <label for="newDays">কতদিন চলবে (দিন)</label>
-<div class="input-box">{icon(ICON_KEY, 20)}<select id="newDays" name="days" style="flex:1;background:transparent;border:0;outline:0;color:inherit;font:inherit">{day_options}</select></div>
+<div class="input-box">{icon(ICON_KEY, 20)}<select id="newDays" name="days">{day_options}</select></div>
 <p class="field-note">এই username আর password-টা user-কে দিয়ে দাও। যতদিন বেছে দেবে, ততদিনই সে login করতে পারবে, তারপর মেয়াদ শেষ।</p>
 {msg_html}
 <button class="delete-btn" type="submit" style="margin-top:16px">{icon(ICON_KEY, 20)}User যোগ করো</button>
