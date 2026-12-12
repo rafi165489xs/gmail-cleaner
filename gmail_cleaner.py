@@ -602,11 +602,11 @@ def render_page(email="", app_password="", targets=None, include_all=True,
     body.append(step_head("৩", "সব মুছে ফেলুন"))
     body.append(f"""
 <div class="warn">{icon(ICON_ALERT, 22)}<span>সাবধান: একবার মুছলে এই মেইলগুলো <b>কোনোভাবেই ফেরত পাওয়া যাবে না</b>। ট্র্যাশ খালি হওয়া মানেই স্থায়ীভাবে শেষ।</span></div>
-<label class="understand">
-<input type="checkbox" id="understand" name="understand" value="1">
+<label class="understand checked">
+<input type="checkbox" id="understand" name="understand" value="1" checked>
 <span>আমি বুঝেছি — বেছে নেওয়া ফোল্ডারের সব মেইল আর ট্র্যাশের সবকিছু স্থায়ীভাবে মুছে যাবে।</span>
 </label>
-<button class="delete-btn" id="deleteBtn" type="submit" formaction="/delete" disabled>{icon(ICON_TRASH, 22)}সব মেইল মুছে ফেলুন</button>
+<button class="delete-btn" id="deleteBtn" type="submit" formaction="/delete">{icon(ICON_TRASH, 22)}সব মেইল মুছে ফেলুন</button>
 <p class="delete-note" id="deleteNote">মেইল বেশি হলে কয়েক মিনিট লাগতে পারে — এই পেজটি বন্ধ করবেন না।</p>
 </form>
 <div class="dialog-back" id="dialogBack">
