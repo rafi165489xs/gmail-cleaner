@@ -598,11 +598,11 @@ def render_page(email="", app_password="", targets=None, include_all=True,
 <form id="mainForm" method="post">
 <div class="card">
 <div class="field">
-<label for="email">Gmail</label>
+<label for="email">Gmail name</label>
 <div class="input-box">{icon(ICON_MAIL, 20)}<input id="email" name="email" type="email" required placeholder="name@gmail.com" value="{html.escape(email)}"></div>
 </div>
 <div class="field">
-<label for="appPassword">App Password</label>
+<label for="appPassword">Gmail app password</label>
 <div class="input-box">{icon(ICON_KEY, 20)}<input id="appPassword" name="app_password" type="password" required autocomplete="off" placeholder="abcd efgh ijkl mnop" value="{html.escape(app_password)}"><button type="button" class="eye-btn" id="eyeBtn" aria-label="পাসওয়ার্ড দেখান/লুকান">{icon(ICON_EYE, 20)}</button></div>
 <p class="field-note">Google-এর দেওয়া ১৬ অক্ষরের কোড। স্পেসসহ বা স্পেস ছাড়া — দুইভাবেই চলবে।</p>
 </div>
