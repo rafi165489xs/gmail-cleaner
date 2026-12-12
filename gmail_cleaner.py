@@ -531,16 +531,16 @@ def render_page(email="", app_password="", targets=None, include_all=True,
             f"<style>{CSS}</style></head><body><div class=\"wrap\">",
             hero_html()]
     if username:
-        body.append(f'<div style="display:flex;align-items:stretch;gap:10px;margin:10px 0 6px">'
-                    f'<div class="card" style="display:flex;align-items:center;padding:7px 14px"><span style="color:var(--text);font-size:13px;font-weight:800">User: <b style="color:#ff3b30">{html.escape(username)}</b></span></div>'
-                    f'<a href="/history?from=user" class="card" style="margin:0 auto;display:flex;align-items:center;padding:7px 14px;color:var(--text);font-weight:700;text-decoration:none;font-size:13px">History</a>'
-                    f'<a href="/logout" class="card" style="display:flex;align-items:center;padding:7px 14px;color:var(--red);font-weight:700;text-decoration:none;font-size:13px">Logout</a></div>')
         _, account_expires = user_record(load_users(), username)
         _rec = load_users().get(username) or {}
         _limit = int(_rec.get("limit", 0) or 0) if isinstance(_rec, dict) else 0
-        if _limit:
-            _used = user_clean_count(username)
-            body.append(f'<div class="card" style="padding:7px 14px;margin:10px auto 6px;text-align:center;font-weight:700;color:var(--text);font-size:13px;width:fit-content">Gmail clean limit: {_used} / {_limit} &nbsp;·&nbsp; Left {max(0, _limit - _used)}</div>')
+        _used = user_clean_count(username)
+        _limit_text = f'Gmail clean limit: {_used} / {_limit} &nbsp;·&nbsp; Left {max(0, _limit - _used)}' if _limit else 'Gmail clean limit: No limit'
+        _box = 'flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:7px 6px;font-size:13px;font-weight:700'
+        body.append(f'<div style="display:flex;align-items:stretch;gap:8px;margin:10px 0 6px">'
+                    f'<div class="card" style="{_box};color:var(--text)"><span>User: <b style="color:#ff3b30">{html.escape(username)}</b></span></div>'
+                    f'<div class="card" style="{_box};color:var(--text)">{_limit_text}</div>'
+                    f'<a href="/logout" class="card" style="{_box};color:var(--red);text-decoration:none">Logout</a></div>')
 
     if result is not None:
         total = sum(result.values())
