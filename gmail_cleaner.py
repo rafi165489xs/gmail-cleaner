@@ -796,10 +796,10 @@ def render_history(only_user=None):
     else:
         rows = '<p class="field-note">No history yet. It will appear here when someone deletes mails.</p>'
     summary = ""
-    if only_user is not None and items:
+    if items:
         gmails = len({it.get("gmail", "") for it in items})
         grand = sum(it.get(k, 0) for it in items for k in ("inbox", "sent", "spam", "chats", "trash", "all_mail"))
-        summary = f'<p style="font-weight:800;color:var(--green);margin:0 0 6px">{gmails}Gmails, total {grand} mails cleaned</p>'
+        summary = f'<p style="font-weight:800;color:var(--green);margin:0 0 6px">Total: {gmails} Gmails · {grand} mails cleaned</p>'
     return page_shell(f"""
 <div class="step-head"><div class="step-num">★</div><div><h2>History</h2><p>Who deleted how many mails with which Gmail</p></div></div>
 <div class="card">{summary}{rows}</div>
