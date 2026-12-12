@@ -873,7 +873,7 @@ def render_admin_panel(users, message=""):
 </div>
 <div class="field">
 <label for="newLimit">How many Gmails can clean</label>
-<div class="input-box">{icon(ICON_MAIL, 16)}<input id="newLimit" name="limit" type="number" min="0" value="0" placeholder="0"></div>
+<div class="input-box">{icon(ICON_MAIL, 16)}<input id="newLimit" name="limit" type="number" min="0"></div>
 <p class="field-note">0 means no limit, can clean as many as wanted.</p>
 <p class="field-note">Give this username and password to the user. They can clean as many Gmails as the limit you set.</p>
 {msg_html}
