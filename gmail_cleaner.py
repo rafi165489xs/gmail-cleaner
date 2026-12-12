@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 LOKI - Gmail Cleaner
-শুধু নিজের Gmail-এর জন্য। অ্যাপ পাসওয়ার্ড কোথাও সেভ হয় না।
+শুধু নিজের Gmail-এর users্য। অ্যাপ পাসওয়ার্ড কোথাও সেভ হয় না।
 
 ব্যবহার:
   python3 gmail_cleaner.py
@@ -256,7 +256,7 @@ def clean_all(email, app_password, targets=None, include_all_mail=False):
 
 # ---------- ডিজাইন (স্পেসের ডিজাইনের হুবহু) ----------
 
-BN_DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
+BN_DIGITS = str.maketrans("0123456789", "0123456789")
 
 
 def bn_num(n):
@@ -285,9 +285,9 @@ ICON_CHECK_CIRCLE = '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'
 ICON_CHEVRON = '<path d="m6 9 6 6 6-6"/>'
 
 FOLDERS = [
-    ("inbox", "Inbox", "আসা সব মেইল", ICON_INBOX),
-    ("sent", "Sent", "পাঠানো সব মেইল", ICON_SEND),
-    ("spam", "Spam", "স্প্যাম ফোল্ডারের সব মেইল", ICON_SHIELD_ALERT),
+    ("inbox", "Inbox", "All received mails", ICON_INBOX),
+    ("sent", "Sent", "All sent mails", ICON_SEND),
+    ("spam", "Spam", "All mails in Spam", ICON_SHIELD_ALERT),
 ]
 
 CSS = """
@@ -451,7 +451,7 @@ var eye=document.getElementById('eyeBtn'),pw=document.getElementById('appPasswor
 if(eye&&pw){eye.addEventListener('click',function(){pw.type=(pw.type==='password')?'text':'password';});}
 var countBtn=document.getElementById('countBtn');
 if(countBtn){countBtn.addEventListener('click',function(){
-  countBtn.innerHTML='গোনা হচ্ছে…';countBtn.disabled=true;
+  countBtn.innerHTML='Counting…';countBtn.disabled=true;
   document.getElementById('mainForm').requestSubmit(countBtn);
 });}
 var back=document.getElementById('dialogBack');
@@ -468,14 +468,14 @@ if(delBtn&&back){delBtn.addEventListener('click',function(e){
   var t=document.createElement('div');
   t.innerHTML=document.getElementById('trashIcon').innerHTML+'<span>Trash</span>'+(document.getElementById('trashCount').dataset.count?'<span class="n">'+document.getElementById('trashCount').dataset.count+'</span>':'');
   list.appendChild(t);
-  if(!any){alert('কোনো ফোল্ডার বেছে নাওনি। আগে অন্তত একটা ফোল্ডারে টিক দাও।');return;}
+  if(!any){alert('No folder selected. Tick at least one folder first.');return;}
   back.classList.add('open');
 });}
 var noBtn=document.getElementById('dialogNo'),yesBtn=document.getElementById('dialogYes');
 if(noBtn){noBtn.addEventListener('click',function(){back.classList.remove('open');});}
 if(yesBtn){yesBtn.addEventListener('click',function(){
   back.classList.remove('open');
-  delBtn.innerHTML='মুছা হচ্ছে…';delBtn.disabled=true;
+  delBtn.innerHTML='Deleting…';delBtn.disabled=true;
   document.getElementById('deleteNote').style.display='block';
   document.getElementById('mainForm').requestSubmit(delBtn);
 });}
@@ -495,7 +495,7 @@ def hero_html():
 <div class="hero-icon">{icon(ICON_TRASH, 28)}</div>
 <div>
 <h1>LOKI - Gmail Cleaner</h1>
-<p class="hero-sub">এক ক্লিকে আপনার Gmail-এর সব মেইল পরিষ্কার করুন — ট্র্যাশসহ স্থায়ীভাবে।</p>
+<p class="hero-sub">Clean all mails from your Gmail in one click — permanently, including Trash.</p>
 </div>
 </div>
 <div class="chips">{chips}</div>
@@ -511,18 +511,18 @@ def step_head(num_bn, title, hint=""):
 def help_html():
     return f"""
 <div class="help">
-<h2>সাহায্য ও নির্দেশনা</h2>
-<details><summary>অ্যাপ পাসওয়ার্ড কীভাবে বানাবেন?{icon(ICON_CHEVRON, 20)}</summary>
+<h2>Help and guide</h2>
+<details><summary>How to create an App Password?{icon(ICON_CHEVRON, 20)}</summary>
 <div class="help-body"><ol>
-<li>Google অ্যাকাউন্টে 2-Step Verification চালু করুন।</li>
-<li>Google Account &gt; Security &gt; App passwords-এ যান।</li>
-<li>Mail বেছে নিয়ে ১৬ অক্ষরের কোডটা বানান, তারপর উপরে বসান।</li>
+<li>Turn on 2-Step Verification on your Google account.</li>
+<li>Go to Google Account &gt; Security &gt; App passwords.</li>
+<li>Choose Mail, create the 16-character code, then paste it above.</li>
 </ol></div></details>
-<details><summary>Gmail-এর IMAP সেটিংস ঠিক করুন{icon(ICON_CHEVRON, 20)}</summary>
+<details><summary>Fix Gmail IMAP settings{icon(ICON_CHEVRON, 20)}</summary>
 <div class="help-body"><ul>
-<li>Gmail Settings &gt; See all settings &gt; Forwarding and POP/IMAP &gt; Enable IMAP করুন।</li>
-<li>Auto-Expunge off রাখুন।</li>
-<li>“Move the message to the Trash” বেছে নিয়ে Save Changes করুন।</li>
+<li>Gmail Settings &gt; See all settings &gt; Forwarding and POP/IMAP &gt; Enable IMAP.</li>
+<li>Keep Auto-Expunge off.</li>
+<li>Choose “Move the message to the Trash” and Save Changes.</li>
 </ul></div></details>
 </div>
 <div class="footer-box"><div class="footer">Made by LOKI for Gmail Cleaner</div>
@@ -551,7 +551,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         _limit = int(_rec.get("limit", 0) or 0) if isinstance(_rec, dict) else 0
         if _limit:
             _used = user_clean_count(username)
-            body.append(f'<div class="card" style="padding:16px 14px;margin:10px 0 6px;text-align:center;font-weight:700;color:var(--text)">Gmail clean limit: {_used} / {_limit} &nbsp;·&nbsp; বাকি {max(0, _limit - _used)}টি</div>')
+            body.append(f'<div class="card" style="padding:16px 14px;margin:10px 0 6px;text-align:center;font-weight:700;color:var(--text)">Gmail clean limit: {_used} / {_limit} &nbsp;·&nbsp; Left {max(0, _limit - _used)}</div>')
 
     if result is not None:
         total = sum(result.values())
@@ -566,10 +566,10 @@ def render_page(email="", app_password="", targets=None, include_all=True,
                      f'<span class="n">{result["all_mail_deleted"]} deleted</span></div>')
         body.append(f"""
 <div class="card">
-<div class="success-head">{icon(ICON_CHECK_CIRCLE, 28)}<span>হয়ে গেছে! মোট {total} mails স্থায়ীভাবে মুছে গেছে।</span></div>
+<div class="success-head">{icon(ICON_CHECK_CIRCLE, 28)}<span>Done! Total {total} mails permanently deleted.</span></div>
 <div class="result-list">{rows}</div>
-<p class="field-note" style="margin-top:14px">Gmail-এ গিয়ে একবার চেক করে নিন। কাজ শেষ — এখন Google অ্যাকাউন্ট থেকে অ্যাপ পাসওয়ার্ডটা revoke করে দেওয়া ভালো।</p>
-<a class="again-btn" href="/" style="color:#ff4d4d;font-weight:800">আরো আরেকটি অ্যাকাউন্ট পরিষ্কার করুন</a>
+<p class="field-note" style="margin-top:14px">Check your Gmail once. Done — now it is good to revoke the App Password from your Google account.</p>
+<a class="again-btn" href="/" style="color:#ff4d4d;font-weight:800">Clean another account</a>
 </div>
 """)
         body.append(help_html())
@@ -577,7 +577,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         return "".join(body)
 
     # ধাপ ১
-    body.append(step_head("১", "Your Gmail and App Password", "Only these two things are needed"))
+    body.append(step_head("1", "Your Gmail and App Password", "Only these two things are needed"))
     error_html = f'<div class="error-box">{html.escape(error)}</div>' if error else ""
     body.append(f"""
 <form id="mainForm" method="post">
@@ -588,15 +588,15 @@ def render_page(email="", app_password="", targets=None, include_all=True,
 </div>
 <div class="field">
 <label for="appPassword">Gmail app password</label>
-<div class="input-box">{icon(ICON_KEY, 20)}<input id="appPassword" name="app_password" type="password" required autocomplete="off" placeholder="abcd efgh ijkl mnop" value="{html.escape(app_password)}"><button type="button" class="eye-btn" id="eyeBtn" aria-label="পাসওয়ার্ড দেখান/লুকান">{icon(ICON_EYE, 20)}</button></div>
-<p class="field-note">Google-এর দেওয়া ১৬ অক্ষরের কোড। স্পেসসহ বা স্পেস ছাড়া — দুইভাবেই চলবে।</p>
+<div class="input-box">{icon(ICON_KEY, 20)}<input id="appPassword" name="app_password" type="password" required autocomplete="off" placeholder="abcd efgh ijkl mnop" value="{html.escape(app_password)}"><button type="button" class="eye-btn" id="eyeBtn" aria-label="Show/hide password">{icon(ICON_EYE, 20)}</button></div>
+<p class="field-note">The 16-character code from Google. With or without spaces — both work.</p>
 </div>
 {error_html}
 </div>
 """)
 
     # ধাপ ২
-    body.append(step_head("২", "কোন ফোল্ডারগুলো মুছবেন", "যেগুলো মুছতে চান সেগুলো বেছে নিন"))
+    body.append(step_head("2", "Choose folders", "Select the folders you want to delete"))
     cards = ""
     for key, name, desc, ic in FOLDERS:
         sel = key in targets
@@ -626,13 +626,13 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         total = sum(counts[k] for k in targets) + counts["trash"]
         if include_all:
             total += counts["all_mail"]
-        total_line = f'<p class="count-total">মোট {total} mails — {html.escape(email)}</p>'
+        total_line = f'<p class="count-total">Total {total} mails — {html.escape(email)}</p>'
     body.append(f"""
 <div class="grid">{cards}<label class="folder-card{' selected' if include_all else ''}">
 <span class="f-icon">{icon(ICON_MAIL, 16)}</span>
 <input type="checkbox" id="allMailCb" name="include_all_mail" value="1" data-name="All Mail"{' data-count="' + str(counts["all_mail"]) + ' mails"' if counts is not None else ''}{' checked' if include_all else ''}>
 <div class="f-name">All Mail</div>
-<div class="f-desc">সব মেইল স্থায়ীভাবে মুছে ফেলুন</div>
+<div class="f-desc">Permanently delete all mails</div>
 {all_badge}
 </label></div>
 <div class="dashed-card" style="cursor:default">
@@ -643,26 +643,26 @@ def render_page(email="", app_password="", targets=None, include_all=True,
 </div>
 <span id="trashCount"{trash_count_attr}></span>{trash_badge}
 </div>
-<button class="count-btn" id="countBtn" type="submit" formaction="/count">{icon(ICON_LIST, 20)}আগে গুনে দেখুন — কতগুলো মেইল আছে</button>
+<button class="count-btn" id="countBtn" type="submit" formaction="/count">{icon(ICON_LIST, 20)}Count first — how many mails?</button>
 {total_line}
 """)
 
     # ধাপ ৩
-    body.append(step_head("৩", "সব মুছে ফেলুন"))
+    body.append(step_head("3", "Delete everything"))
     body.append(f"""
 <input type="hidden" name="understand" value="1">
-<button class="delete-btn" id="deleteBtn" type="submit" formaction="/delete">{icon(ICON_TRASH, 22)}সব মেইল মুছে ফেলুন</button>
-<p class="delete-note" id="deleteNote">মেইল বেশি হলে কয়েক মিনিট লাগতে পারে — এই পেজটি বন্ধ করবেন না।</p>
+<button class="delete-btn" id="deleteBtn" type="submit" formaction="/delete">{icon(ICON_TRASH, 22)}Delete all mails</button>
+<p class="delete-note" id="deleteNote">Many mails may take a few minutes — do not close this page.</p>
 </form>
 <div class="dialog-back" id="dialogBack">
 <div class="dialog">
 <div class="dialog-icon">{icon(ICON_ALERT, 26)}</div>
-<h3>সত্যিই সব মুছে ফেলবেন?</h3>
-<p>{html.escape(email) if email else 'আপনার Gmail'} থেকে নিচের ফোল্ডারগুলোর সব মেইল স্থায়ীভাবে মুছে যাবে। এটা আর ফেরত আসবে না।</p>
+<h3>Really delete everything?</h3>
+<p>{html.escape(email) if email else 'your Gmail'} — all mails in the folders below will be permanently deleted. This cannot be undone.</p>
 <div class="dialog-list" id="dialogList"></div>
 <div class="dialog-btns">
-<button type="button" class="btn-back" id="dialogNo">না, ফিরে যাই</button>
-<button type="button" class="btn-yes" id="dialogYes">{icon(ICON_TRASH, 18)}হ্যাঁ, মুছুন</button>
+<button type="button" class="btn-back" id="dialogNo">No, go back</button>
+<button type="button" class="btn-yes" id="dialogYes">{icon(ICON_TRASH, 18)}Yes, delete</button>
 </div>
 </div>
 </div>
@@ -709,9 +709,9 @@ def render_login(error=""):
 <div class="field">
 <label for="accessPassword">Access Password</label>
 <div class="input-box">{icon(ICON_LOCK, 20)}<input id="accessPassword" name="access_password" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
-<p class="field-note">এই টুলটা শুধু অনুমতি পাওয়া মানুষের জন্য। পাসওয়ার্ডটা যার কাছে আছে, শুধু সে-ই ব্যবহার করতে পারবে।</p>
+<p class="field-note">This tool is only for authorized people. Only whoever has the password can use it.</p>
 {error_html}
-<button class="delete-btn" type="submit" style="margin-top:16px">{icon(ICON_KEY, 20)}ঢুকুন</button>
+<button class="delete-btn" type="submit" style="margin-top:16px">{icon(ICON_KEY, 20)}Enter</button>
 </div>
 </form>
 </div>
@@ -730,7 +730,7 @@ def render_user_login(error=""):
 <div class="field">
 <label for="userPassword">Password</label>
 <div class="input-box">{icon(ICON_LOCK, 20)}<input id="userPassword" name="password" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
-<p class="field-note">এই টুলটা শুধু অনুমতি পাওয়া user-দের জন্য। Admin তোমাকে যে username আর password দিয়েছে, সেটা দিয়ে login করো।</p>
+<p class="field-note">This tool is only for authorized users. Login with the username and password the Admin gave you.</p>
 {error_html}
 <button class="delete-btn" type="submit" style="margin-top:16px">{icon(ICON_KEY, 20)}Login</button>
 </div>
@@ -790,22 +790,22 @@ def render_history(only_user=None):
                                    ("Chats", "chats"), ("Trash", "trash"), ("All Mail", "all_mail")))
             rows += f"""
 <div style="border-top:1px solid var(--border);padding:14px 2px">
-<div style="font-weight:800">{serial} নাম্বার Gmail: {html.escape(str(it.get('gmail', '')))}</div>
+<div style="font-weight:800">{serial} number Gmail: {html.escape(str(it.get('gmail', '')))}</div>
 <div style="opacity:.95;margin-top:4px">User: {html.escape(str(it.get('user', '')))} &nbsp;·&nbsp; {when}</div>
 <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">{chips}</div>
 <div style="margin-top:8px;font-weight:800;color:var(--green)">Total {total} mails deleted</div>
 </div>"""
     else:
-        rows = '<p class="field-note">এখনো কোনো history নেই। কেউ মেইল মুছলেই এখানে দেখা যাবে।</p>'
+        rows = '<p class="field-note">No history yet. It will appear here when someone deletes mails.</p>'
     summary = ""
     if only_user is not None and items:
         gmails = len({it.get("gmail", "") for it in items})
         grand = sum(it.get(k, 0) for it in items for k in ("inbox", "sent", "spam", "chats", "trash", "all_mail"))
-        summary = f'<p style="font-weight:800;color:var(--green);margin:0 0 6px">{gmails}টি Gmail দিয়ে মোট {grand} mails clean করেছে</p>'
+        summary = f'<p style="font-weight:800;color:var(--green);margin:0 0 6px">{gmails}Gmails, total {grand} mails cleaned</p>'
     return page_shell(f"""
-<div class="step-head"><div class="step-num">★</div><div><h2>History</h2><p>কে, কোন Gmail দিয়ে, কয়টা মেইল ডিলিট করেছে</p></div></div>
+<div class="step-head"><div class="step-num">★</div><div><h2>History</h2><p>Who deleted how many mails with which Gmail</p></div></div>
 <div class="card">{summary}{rows}</div>
-<a class="again-btn" href="/" style="color:#ff4d4d;font-weight:800">ফিরে যাও</a>
+<a class="again-btn" href="/" style="color:#ff4d4d;font-weight:800">Go back</a>
 """)
 
 
@@ -822,13 +822,13 @@ def render_admin_login(error=""):
 </div>
 </form>
 </div>
-<p class="count-total"><a href="/" style="color:var(--muted)">User login-এ ফিরে যাও</a></p>
+<p class="count-total"><a href="/" style="color:var(--muted)">Back to user login</a></p>
 """)
 
 
 def render_admin_panel(users, message=""):
-    day_options = ('<div class="day-opt" data-days="0">মেয়াদ নেই (সবসময় চলবে)</div>' + "".join(
-        f'<div class="day-opt" data-days="{d}">{bn_num(d)} দিন</div>' for d in range(1, 31)))
+    day_options = ('<div class="day-opt" data-days="0">No expiry (always works)</div>' + "".join(
+        f'<div class="day-opt" data-days="{d}">{bn_num(d)} days</div>' for d in range(1, 31)))
     msg_html = f'<div class="error-box" style="background:var(--green-bg);color:var(--green)">{html.escape(message)}</div>' if message else ""
     if users:
         rows = ""
@@ -841,32 +841,32 @@ def render_admin_panel(users, message=""):
 <details data-user="{html.escape(name)}" style="border-bottom:1px solid var(--border);padding:11px 2px">
 <summary style="cursor:pointer;font-weight:800;list-style:none">User: <span style="color:#ff3b30">{html.escape(name)}</span><span class="field-note" style="margin:0">{exp_text}{limit_text}</span> <span style="border:2px solid #ffffff;border-radius:8px;padding:3px 12px;font-size:14px">see more</span></summary>
 <div style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:12px">
-<a href="/history?user={html.escape(name)}" style="background:rgba(255,255,255,.16);color:var(--text);border-radius:8px;padding:7px 14px;font-weight:700;text-decoration:none;font-size:14px">History দেখুন</a>
-<details><summary style="cursor:pointer;list-style:none;background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;border-radius:8px;padding:7px 14px;font-weight:800">Limit বাড়াও</summary><form method="post" action="/admin/limit" style="display:flex;gap:6px;align-items:center" onsubmit="return confirm('{html.escape(name)} user-এর limit বদলাবে?')">
+<a href="/history?user={html.escape(name)}" style="background:rgba(255,255,255,.16);color:var(--text);border-radius:8px;padding:7px 14px;font-weight:700;text-decoration:none;font-size:14px">View History</a>
+<details><summary style="cursor:pointer;list-style:none;background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;border-radius:8px;padding:7px 14px;font-weight:800">Increase Limit</summary><form method="post" action="/admin/limit" style="display:flex;gap:6px;align-items:center" onsubmit="return confirm('{html.escape(name)} user limit will change?')">
 <input type="hidden" name="username" value="{html.escape(name)}">
-<input name="limit" type="number" min="0" required placeholder="নতুন limit" style="background:rgba(255,255,255,.10);border:2px solid #ffffff;border-radius:8px;padding:6px 10px;color:var(--text);font-family:inherit;width:110px">
-<button type="submit" style="background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;border:0;border-radius:8px;padding:7px 14px;font-weight:800;cursor:pointer;font-family:inherit">ঠিক আছে</button>
+<input name="limit" type="number" min="0" required placeholder="New limit" style="background:rgba(255,255,255,.10);border:2px solid #ffffff;border-radius:8px;padding:6px 10px;color:var(--text);font-family:inherit;width:110px">
+<button type="submit" style="background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;border:0;border-radius:8px;padding:7px 14px;font-weight:800;cursor:pointer;font-family:inherit">OK</button>
 </form></details>
-<details><summary style="cursor:pointer;list-style:none;background:rgba(255,255,255,.16);color:var(--text);border-radius:8px;padding:7px 14px;font-weight:700">Password বদলাও</summary><form method="post" action="/admin/password" style="display:flex;gap:6px;align-items:center" onsubmit="return confirm('{html.escape(name)} user-এর password বদলাবে?')">
+<details><summary style="cursor:pointer;list-style:none;background:rgba(255,255,255,.16);color:var(--text);border-radius:8px;padding:7px 14px;font-weight:700">Change Password</summary><form method="post" action="/admin/password" style="display:flex;gap:6px;align-items:center" onsubmit="return confirm('{html.escape(name)} user password will change?')">
 <input type="hidden" name="username" value="{html.escape(name)}">
-<input name="password" type="text" required placeholder="নতুন password" style="background:rgba(255,255,255,.10);border:2px solid #ffffff;border-radius:8px;padding:6px 10px;color:var(--text);font-family:inherit;width:130px">
-<button type="submit" style="background:rgba(255,255,255,.16);color:var(--text);border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit">ঠিক আছে</button>
+<input name="password" type="text" required placeholder="New password" style="background:rgba(255,255,255,.10);border:2px solid #ffffff;border-radius:8px;padding:6px 10px;color:var(--text);font-family:inherit;width:130px">
+<button type="submit" style="background:rgba(255,255,255,.16);color:var(--text);border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit">OK</button>
 </form></details>
-<form method="post" action="/admin/delete" onsubmit="return confirm('{html.escape(name)} user-টা মুছে ফেলবে?')">
+<form method="post" action="/admin/delete" onsubmit="return confirm('{html.escape(name)} user will be deleted?')">
 <input type="hidden" name="username" value="{html.escape(name)}">
-<button type="submit" style="background:var(--pink);color:var(--red);border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit">মুছে ফেলো</button>
+<button type="submit" style="background:var(--pink);color:var(--red);border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit">Delete</button>
 </form>
 </div>
 </details>"""
     else:
-        rows = '<p class="field-note">এখনো কোনো user নেই। উপরে থেকে প্রথম user বানাও।</p>'
+        rows = '<p class="field-note">No users yet. Create the first user above.</p>'
     return page_shell(f"""
-<div class="step-head"><div class="step-num">★</div><div><h2>Admin Panel</h2><p>এখান থেকে user বানাও, user login করে Gmail clean করতে পারবে</p></div></div>
-<a class="again-btn" href="/history" style="color:#ff4d4d;font-weight:800;margin:0 0 14px">History দেখো</a>
+<div class="step-head"><div class="step-num">★</div><div><h2>Admin Panel</h2><p>Create users here, users can login and clean Gmail</p></div></div>
+<a class="again-btn" href="/history" style="color:#ff4d4d;font-weight:800;margin:0 0 14px">View History</a>
 <div class="card">
 <form method="post" action="/admin/add">
 <div class="field">
-<label for="newUsername">নতুন Username</label>
+<label for="newUsername">New Username</label>
 <div class="input-box">{icon(ICON_MAIL, 16)}<input id="newUsername" name="username" type="text" required placeholder="username"></div>
 </div>
 <div class="field">
@@ -874,22 +874,22 @@ def render_admin_panel(users, message=""):
 <div class="input-box">{icon(ICON_LOCK, 20)}<input id="newPassword" name="password" type="text" required placeholder="password"></div>
 </div>
 <div class="field">
-<label for="newLimit">কয়টা Gmail clean করতে পারবে</label>
+<label for="newLimit">How many Gmails can clean</label>
 <div class="input-box">{icon(ICON_MAIL, 16)}<input id="newLimit" name="limit" type="number" min="0" value="0" placeholder="0"></div>
-<p class="field-note">0 দিলে কোনো limit নেই, যত খুশি clean করতে পারবে।</p>
-<p class="field-note">এই username আর password-টা user-কে দিয়ে দাও। যতটা Gmail-এর limit দেবে, ততটাই সে clean করতে পারবে।</p>
+<p class="field-note">0 means no limit, can clean as many as wanted.</p>
+<p class="field-note">Give this username and password to the user. They can clean as many Gmails as the limit you set.</p>
 {msg_html}
-<button class="delete-btn" type="submit" style="margin-top:16px">{icon(ICON_KEY, 20)}User যোগ করো</button>
+<button class="delete-btn" type="submit" style="margin-top:16px">{icon(ICON_KEY, 20)}Add User</button>
 </div>
 </form>
 </div>
 <div class="card" style="margin-top:16px">
-<h2 style="font-size:17px;font-weight:700;margin-bottom:6px">সব User ({bn_num(len(users))} জন)</h2>
-<input id="user-search" type="text" placeholder="🔍 Username search করো..." oninput="var q=this.value.toLowerCase();document.querySelectorAll('details[data-user]').forEach(function(d){{d.style.display=d.getAttribute('data-user').toLowerCase().includes(q)?'':'none'}})" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.10);border:2px solid #ffffff;border-radius:12px;padding:12px 16px;color:var(--text);font-family:inherit;margin-bottom:8px">
+<h2 style="font-size:17px;font-weight:700;margin-bottom:6px">All Users ({bn_num(len(users))} users)</h2>
+<input id="user-search" type="text" placeholder="🔍 Search username..." oninput="var q=this.value.toLowerCase();document.querySelectorAll('details[data-user]').forEach(function(d){{d.style.display=d.getAttribute('data-user').toLowerCase().includes(q)?'':'none'}})" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.10);border:2px solid #ffffff;border-radius:12px;padding:12px 16px;color:var(--text);font-family:inherit;margin-bottom:8px">
 {rows}
-<p class="field-note" style="margin-top:12px">খেয়াল রেখো: Render-এর ফ্রি সার্ভারে ফাইল স্থায়ীভাবে থাকে না, নতুন deploy দিলে user তালিকা মুছে যেতে পারে। তখন এখান থেকে আবার user বানিয়ে দিলেই হবে।</p>
+<p class="field-note" style="margin-top:12px">Note: On Render free server files are not permanent, a new deploy may erase the user list. Then create users again from here.</p>
 </div>
-<p class="count-total"><a href="/" style="color:var(--muted)">Gmail Cleaner-এ যাও</a> · <a href="/logout" style="color:var(--muted)">Logout</a></p>
+<p class="count-total"><a href="/" style="color:var(--muted)">Go to Gmail Cleaner</a> · <a href="/logout" style="color:var(--muted)">Logout</a></p>
 """)
 
 
@@ -952,7 +952,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/admin":
             if not ADMIN_PASSWORD:
-                self.send_html(render_page(error="Admin panel চালু করতে Render-এর Environment-এ ADMIN_PASSWORD বসাও।"))
+                self.send_html(render_page(error="Set ADMIN_PASSWORD in Render Environment to enable the Admin panel."))
             elif self.is_admin():
                 self.send_html(render_admin_panel(load_users()))
             else:
@@ -1000,13 +1000,13 @@ class Handler(BaseHTTPRequestHandler):
                     token = user_token(username, pw_hash, expiry)
                     self.redirect("/", f"loki_user={username}.{expiry}.{token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={USER_SESSION_SECONDS}")
                 else:
-                    self.send_html(render_user_login(error="Username বা password ঠিক হয়নি। আবার চেষ্টা করো।"))
+                    self.send_html(render_user_login(error="Username or password is wrong. Try again."))
             else:
                 given = form.get("access_password", [""])[0]
                 if ACCESS_PASSWORD and given == ACCESS_PASSWORD:
                     self.redirect("/", f"loki_access={access_token()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000")
                 else:
-                    self.send_html(render_login(error="পাসওয়ার্ড ঠিক হয়নি। আবার চেষ্টা করুন।"))
+                    self.send_html(render_login(error="Password is wrong. Try again."))
             return
 
         if self.path == "/admin/login":
@@ -1015,7 +1015,7 @@ class Handler(BaseHTTPRequestHandler):
                 expiry = int(time.time()) + ADMIN_SESSION_SECONDS
                 self.redirect("/admin", f"loki_admin={expiry}.{admin_token(expiry)}; Path=/; HttpOnly; SameSite=Lax; Max-Age={ADMIN_SESSION_SECONDS}")
             else:
-                self.send_html(render_admin_login(error="Admin password ঠিক হয়নি।"))
+                self.send_html(render_admin_login(error="Admin password is wrong."))
             return
 
         if self.path in ("/admin/add", "/admin/delete", "/admin/password", "/admin/limit"):
@@ -1027,7 +1027,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/admin/add":
                 password = form.get("password", [""])[0]
                 if not username or not password:
-                    self.send_html(render_admin_panel(users, message="Username আর password দুটোই দাও।"))
+                    self.send_html(render_admin_panel(users, message="Give both username and password."))
                     return
                 expires = 0
                 try:
@@ -1036,8 +1036,8 @@ class Handler(BaseHTTPRequestHandler):
                     limit = 0
                 users[username] = {"pw": hash_pw(password), "expires": expires, "limit": limit}
                 save_users(users)
-                note = f" Limit {limit}টি Gmail।" if limit else " Limit নেই।"
-                self.send_html(render_admin_panel(users, message=f"{username} user তৈরি হয়ে গেছে।{note}"))
+                note = f" Limit {limit}Gmails." if limit else " No limit."
+                self.send_html(render_admin_panel(users, message=f"{username} user created.{note}"))
             elif self.path == "/admin/password":
                 password = form.get("password", [""])[0].strip()
                 if username in users and password:
@@ -1045,9 +1045,9 @@ class Handler(BaseHTTPRequestHandler):
                     rec["pw"] = hash_pw(password)
                     users[username] = rec
                     save_users(users)
-                    self.send_html(render_admin_panel(users, message=f"{username} user-এর password বদলে গেছে।"))
+                    self.send_html(render_admin_panel(users, message=f"{username} user password changed."))
                 else:
-                    self.send_html(render_admin_panel(users, message="নতুন password দাও।"))
+                    self.send_html(render_admin_panel(users, message="Give a new password."))
             elif self.path == "/admin/limit":
                 try:
                     limit = max(0, int(form.get("limit", ["0"])[0] or 0))
@@ -1058,13 +1058,13 @@ class Handler(BaseHTTPRequestHandler):
                     rec["limit"] = limit
                     users[username] = rec
                     save_users(users)
-                    self.send_html(render_admin_panel(users, message=f"{username} user-এর limit এখন {limit}টি Gmail।" if limit else f"{username} user-এর limit তুলে দেওয়া হয়েছে।"))
+                    self.send_html(render_admin_panel(users, message=f"{username} user limit is now {limit}Gmails." if limit else f"{username} user limit removed."))
                 else:
-                    self.send_html(render_admin_panel(users, message="User পাওয়া যায়নি।"))
+                    self.send_html(render_admin_panel(users, message="User not found."))
             else:
                 users.pop(username, None)
                 save_users(users)
-                self.send_html(render_admin_panel(users, message=f"{username} user মুছে ফেলা হয়েছে।"))
+                self.send_html(render_admin_panel(users, message=f"{username} user deleted."))
             return
 
         if not self.has_access():
@@ -1081,7 +1081,7 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 self.send_html(render_page(username=self.current_user() or ('Admin' if self.is_admin() else ''),
                     email=email, targets=targets, include_all=include_all,
-                    error=f"লগইন হয়নি: {e} — অ্যাপ পাসওয়ার্ড ঠিক আছে কিনা, IMAP চালু আছে কিনা দেখুন।"))
+                    error=f"Login failed: {e} — check the App Password and that IMAP is enabled."))
                 return
             self.send_html(render_page(
                 email=email, app_password=app_password, targets=targets,
@@ -1092,12 +1092,12 @@ class Handler(BaseHTTPRequestHandler):
             if form.get("understand", [""])[0] != "1":
                 self.send_html(render_page(username=self.current_user() or ('Admin' if self.is_admin() else ''),
                     email=email, targets=targets, include_all=include_all,
-                    error="“আমি বুঝেছি” ঘরে টিক দেননি, তাই কিছু মুছিনি।"))
+                    error="You did not tick the confirm box, so nothing was deleted."))
                 return
             if not targets and not include_all:
                 self.send_html(render_page(username=self.current_user() or ('Admin' if self.is_admin() else ''),
                     email=email, targets=targets, include_all=include_all,
-                    error="কোনো ফোল্ডার বেছে নেননি, তাই কিছু মুছিনি।"))
+                    error="No folder selected, so nothing was deleted."))
                 return
             _cu = self.current_user()
             if _cu:
@@ -1105,7 +1105,7 @@ class Handler(BaseHTTPRequestHandler):
                 _limit = int(_rec.get("limit", 0) or 0) if isinstance(_rec, dict) else 0
                 if _limit and user_clean_count(_cu) >= _limit:
                     self.send_html(render_page(username=_cu, email=email, targets=targets, include_all=include_all,
-                        error=f"তোমার Gmail clean limit শেষ ({_limit}টি)। Admin-এর সঙ্গে যোগাযোগ করো।"))
+                        error=f"Your Gmail clean limit is finished ({_limit}). Contact the Admin."))
                     return
             try:
                 result = clean_all(email, app_password, targets=targets,
@@ -1113,13 +1113,13 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 self.send_html(render_page(username=self.current_user() or ('Admin' if self.is_admin() else ''),
                     email=email, targets=targets, include_all=include_all,
-                    error=f"মোছা যায়নি: {e}"))
+                    error=f"Could not delete: {e}"))
                 return
             log_history(self.current_user() or ('Admin' if self.is_admin() else ''), email, result)
             self.send_html(render_page(result=result, username=self.current_user() or ('Admin' if self.is_admin() else '')))
             return
 
-        self.send_html(render_page(error="ঠিকানা চিনতে পারিনি।"))
+        self.send_html(render_page(error="Page not found."))
 
     def send_html(self, text):
         data = text.encode()
