@@ -431,7 +431,7 @@ def help_html():
 """
 
 
-def render_page(email="", app_password="", targets=None, include_all=False,
+def render_page(email="", app_password="", targets=None, include_all=True,
                 counts=None, error="", result=None):
     if targets is None:
         targets = {"inbox", "sent", "spam", "chats"}
