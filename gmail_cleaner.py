@@ -537,9 +537,9 @@ def render_page(email="", app_password="", targets=None, include_all=True,
             f"<style>{CSS}</style></head><body><div class=\"wrap\">",
             hero_html()]
     if username:
-        body.append(f'<div class="card" style="display:flex;align-items:center;gap:10px;padding:14px;margin:10px 0 6px">'
-                    f'<span style="color:var(--muted);font-size:15px">User: <b style="color:var(--text)">{html.escape(username)}</b></span>'
-                    f'<a href="/logout" style="margin-left:auto;background:var(--card);border:1px solid var(--border);color:var(--red);border-radius:10px;padding:7px 16px;font-weight:700;text-decoration:none;font-size:14px">Logout</a></div>')
+        body.append(f'<div style="display:flex;align-items:stretch;gap:10px;margin:10px 0 6px">'
+                    f'<div class="card" style="flex:1;display:flex;align-items:center;padding:14px"><span style="color:var(--muted);font-size:15px">User: <b style="color:var(--text)">{html.escape(username)}</b></span></div>'
+                    f'<a href="/logout" class="card" style="display:flex;align-items:center;padding:14px 20px;color:var(--red);font-weight:700;text-decoration:none;font-size:15px">Logout</a></div>')
         _, account_expires = user_record(load_users(), username)
         if account_expires:
             body.append(f'''<div class="card" style="padding:16px 14px;margin:10px 0 6px;text-align:center;font-weight:700;color:var(--text)">Your time left: <span id="expiryCountdown">Calculating...</span></div>
