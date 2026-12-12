@@ -545,7 +545,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
             '<title>LOKI - Gmail Cleaner</title>',
             '<link rel="preconnect" href="https://fonts.googleapis.com">',
             '<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">',
-            f"<style>{CSS}</style></head><body>{WELCOME_OVERLAY}<div class=\"wrap\">",
+            f"<style>{CSS}</style></head><body><div class=\"wrap\">",
             hero_html()]
     if username:
         body.append(f'<div style="display:flex;align-items:stretch;gap:10px;margin:10px 0 6px">'
@@ -1004,7 +1004,7 @@ class Handler(BaseHTTPRequestHandler):
                 if username in users and pw_hash == hash_pw(password):
                     expiry = int(time.time()) + USER_SESSION_SECONDS
                     token = user_token(username, pw_hash, expiry)
-                    self.redirect("/?welcome=1", f"loki_user={username}.{expiry}.{token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={USER_SESSION_SECONDS}")
+                    self.redirect("/", f"loki_user={username}.{expiry}.{token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={USER_SESSION_SECONDS}")
                 else:
                     self.send_html(render_user_login(error="Username বা password ঠিক হয়নি। আবার চেষ্টা করো।"))
             else:
