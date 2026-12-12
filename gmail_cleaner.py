@@ -288,7 +288,6 @@ FOLDERS = [
     ("inbox", "Inbox", "আসা সব মেইল", ICON_INBOX),
     ("sent", "Sent", "পাঠানো সব মেইল", ICON_SEND),
     ("spam", "Spam", "স্প্যাম ফোল্ডারের সব মেইল", ICON_SHIELD_ALERT),
-    ("chats", "Chats", "পুরনো চ্যাটের মেইল", ICON_CHATS),
 ]
 
 CSS = """
@@ -466,8 +465,6 @@ if(delBtn&&back){delBtn.addEventListener('click',function(e){
     d.innerHTML=cb.closest('.folder-card').querySelector('.f-icon').innerHTML+'<span>'+cb.dataset.name+'</span>'+(cb.dataset.count?'<span class="n">'+cb.dataset.count+'</span>':'');
     list.appendChild(d);
   });
-  var am=document.getElementById('allMailCb');
-  if(am&&am.checked){any=true;var d2=document.createElement('div');d2.innerHTML='<span>All Mail</span>';list.appendChild(d2);}
   var t=document.createElement('div');
   t.innerHTML=document.getElementById('trashIcon').innerHTML+'<span>Trash</span>'+(document.getElementById('trashCount').dataset.count?'<span class="n">'+document.getElementById('trashCount').dataset.count+'</span>':'');
   list.appendChild(t);
@@ -633,7 +630,13 @@ def render_page(email="", app_password="", targets=None, include_all=True,
             total += counts["all_mail"]
         total_line = f'<p class="count-total">মোট {total} mails — {html.escape(email)}</p>'
     body.append(f"""
-<div class="grid">{cards}</div>
+<div class="grid">{cards}<label class="folder-card{' selected' if include_all else ''}">
+<span class="f-icon">{icon(ICON_MAIL, 28)}</span>
+<input type="checkbox" id="allMailCb" name="include_all_mail" value="1" data-name="All Mail"{' data-count="' + str(counts["all_mail"]) + ' mails"' if counts is not None else ''}{' checked' if include_all else ''}>
+<div class="f-name">All Mail</div>
+<div class="f-desc">সব মেইল স্থায়ীভাবে মুছে ফেলুন</div>
+{all_badge}
+</label></div>
 <div class="dashed-card" style="cursor:default">
 <span class="dashed-icon" id="trashIcon">{icon(ICON_TRASH, 22)}</span>
 <div>
@@ -642,15 +645,6 @@ def render_page(email="", app_password="", targets=None, include_all=True,
 </div>
 <span id="trashCount"{trash_count_attr}></span>{trash_badge}
 </div>
-<label class="dashed-card">
-<span class="dashed-icon">{icon(ICON_MAIL, 22)}</span>
-<div>
-<div class="d-name">All Mail</div>
-<div class="d-desc">সব মেইলও স্থায়ীভাবে মুছে ফেলুন (ঐচ্ছিক)</div>
-</div>
-{all_badge}
-<input type="checkbox" id="allMailCb" name="include_all_mail" value="1"{' checked' if include_all else ''}>
-</label>
 <button class="count-btn" id="countBtn" type="submit" formaction="/count">{icon(ICON_LIST, 20)}আগে গুনে দেখুন — কতগুলো মেইল আছে</button>
 {total_line}
 """)
