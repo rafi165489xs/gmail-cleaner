@@ -484,7 +484,7 @@ def help_html():
 
 
 def render_page(email="", app_password="", targets=None, include_all=True,
-                counts=None, error="", result=None):
+                counts=None, error="", result=None, username=""):
     if targets is None:
         targets = {"inbox", "sent", "spam", "chats"}
     body = ['<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">',
@@ -494,6 +494,10 @@ def render_page(email="", app_password="", targets=None, include_all=True,
             '<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">',
             f"<style>{CSS}</style></head><body><div class=\"wrap\">",
             hero_html()]
+    if username:
+        body.append(f'<div style="display:flex;align-items:center;gap:10px;margin:-8px 0 4px">'
+                    f'<span style="color:var(--muted);font-size:14px">User: <b style="color:var(--text)">{html.escape(username)}</b></span>'
+                    f'<a href="/logout" style="margin-left:auto;background:var(--card);border:1px solid var(--border);color:var(--red);border-radius:10px;padding:7px 16px;font-weight:700;text-decoration:none;font-size:14px">Logout</a></div>')
 
     if result is not None:
         total = sum(result.values())
@@ -803,7 +807,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.has_access():
             self.send_html(self.login_page())
             return
-        self.send_html(render_page())
+        self.send_html(render_page(username=self.current_user() or ('Admin' if self.is_admin() else '')))
 
     def do_POST(self):
         length = int(self.headers.get("Content-Length", 0))
@@ -868,7 +872,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 counts = get_counts(email, app_password)
             except Exception as e:
-                self.send_html(render_page(
+                self.send_html(render_page(username=self.current_user() or ('Admin' if self.is_admin() else ''),
                     email=email, targets=targets, include_all=include_all,
                     error=f"লগইন হয়নি: {e} — অ্যাপ পাসওয়ার্ড ঠিক আছে কিনা, IMAP চালু আছে কিনা দেখুন।"))
                 return
@@ -879,12 +883,12 @@ class Handler(BaseHTTPRequestHandler):
 
         if self.path == "/delete":
             if form.get("understand", [""])[0] != "1":
-                self.send_html(render_page(
+                self.send_html(render_page(username=self.current_user() or ('Admin' if self.is_admin() else ''),
                     email=email, targets=targets, include_all=include_all,
                     error="“আমি বুঝেছি” ঘরে টিক দেননি, তাই কিছু মুছিনি।"))
                 return
             if not targets and not include_all:
-                self.send_html(render_page(
+                self.send_html(render_page(username=self.current_user() or ('Admin' if self.is_admin() else ''),
                     email=email, targets=targets, include_all=include_all,
                     error="কোনো ফোল্ডার বেছে নেননি, তাই কিছু মুছিনি।"))
                 return
@@ -892,11 +896,11 @@ class Handler(BaseHTTPRequestHandler):
                 result = clean_all(email, app_password, targets=targets,
                                    include_all_mail=include_all)
             except Exception as e:
-                self.send_html(render_page(
+                self.send_html(render_page(username=self.current_user() or ('Admin' if self.is_admin() else ''),
                     email=email, targets=targets, include_all=include_all,
                     error=f"মোছা যায়নি: {e}"))
                 return
-            self.send_html(render_page(result=result))
+            self.send_html(render_page(result=result, username=self.current_user() or ('Admin' if self.is_admin() else '')))
             return
 
         self.send_html(render_page(error="ঠিকানা চিনতে পারিনি।"))
