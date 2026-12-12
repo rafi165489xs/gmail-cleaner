@@ -402,6 +402,14 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .input-box input{color:#16181d}
 .input-box select{flex:1;border:0;background:transparent;padding:12px 24px 12px 0;font-size:16px;color:#16181d;outline:none;font-family:inherit;min-width:0;appearance:none;-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2316181d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right center}
 .input-box select option{color:#16181d;background:#ffffff;font-size:16px}
+.day-dd{position:relative}
+.day-btn{width:100%;cursor:pointer;font-family:inherit;text-align:left}
+.day-btn #dayLabel{flex:1;padding:12px 0;font-size:16px;font-weight:600;color:#16181d}
+.day-arrow{color:#16181d;font-size:14px}
+.day-panel{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:50;background:rgba(24,20,40,.97);border:3.5px solid #ffffff;border-radius:16px;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.55);max-height:264px;overflow:auto}
+.day-opt{padding:11px 14px;border-radius:10px;font-size:16px;color:#ffffff;cursor:pointer}
+.day-opt:hover{background:rgba(255,255,255,.12)}
+.day-opt.sel{background:linear-gradient(90deg,#ff5e62,#ff8a5c);font-weight:700}
 .input-box svg,.eye-btn{color:#5b6068}
 .input-box:focus-within{background:#ffffff}
 .step-num{background:#ffffff;color:#2b1055}
@@ -759,8 +767,8 @@ def render_admin_login(error=""):
 
 
 def render_admin_panel(users, message=""):
-    day_options = '<option value="0">মেয়াদ নেই (সবসময় চলবে)</option>' + "".join(
-        f'<option value="{d}">{bn_num(d)} দিন</option>' for d in range(1, 31))
+    day_options = ('<div class="day-opt" data-days="0">মেয়াদ নেই (সবসময় চলবে)</div>' + "".join(
+        f'<div class="day-opt" data-days="{d}">{bn_num(d)} দিন</div>' for d in range(1, 31)))
     msg_html = f'<div class="error-box" style="background:var(--green-bg);color:var(--green)">{html.escape(message)}</div>' if message else ""
     if users:
         rows = ""
@@ -798,7 +806,28 @@ def render_admin_panel(users, message=""):
 </div>
 <div class="field">
 <label for="newDays">কতদিন চলবে (দিন)</label>
-<div class="input-box">{icon(ICON_KEY, 20)}<select id="newDays" name="days">{day_options}</select></div>
+<div class="day-dd">
+<button type="button" id="dayBtn" class="input-box day-btn">{icon(ICON_KEY, 20)}<span id="dayLabel">মেয়াদ নেই (সবসময় চলবে)</span><span class="day-arrow">▾</span></button>
+<input type="hidden" id="newDays" name="days" value="0">
+<div id="dayPanel" class="day-panel" hidden>{day_options}</div>
+</div>
+<script>
+(function(){{
+  var btn = document.getElementById("dayBtn"), panel = document.getElementById("dayPanel"),
+      label = document.getElementById("dayLabel"), hidden = document.getElementById("newDays");
+  btn.addEventListener("click", function(e){{ e.stopPropagation(); panel.hidden = !panel.hidden; }});
+  document.addEventListener("click", function(){{ panel.hidden = true; }});
+  panel.querySelectorAll(".day-opt").forEach(function(o){{
+    o.addEventListener("click", function(){{
+      panel.querySelectorAll(".day-opt").forEach(function(x){{ x.classList.remove("sel"); x.textContent = x.textContent.replace(" ✓", ""); }});
+      o.classList.add("sel"); o.textContent = o.textContent + " ✓";
+      label.textContent = o.textContent.replace(" ✓", "");
+      hidden.value = o.getAttribute("data-days");
+      panel.hidden = true;
+    }});
+  }});
+}})();
+</script>
 <p class="field-note">এই username আর password-টা user-কে দিয়ে দাও। যতদিন বেছে দেবে, ততদিনই সে login করতে পারবে, তারপর মেয়াদ শেষ।</p>
 {msg_html}
 <button class="delete-btn" type="submit" style="margin-top:16px">{icon(ICON_KEY, 20)}User যোগ করো</button>
