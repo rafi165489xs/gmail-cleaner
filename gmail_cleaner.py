@@ -540,6 +540,25 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         body.append(f'<div style="display:flex;align-items:center;gap:10px;margin:-8px 0 4px">'
                     f'<span style="color:var(--muted);font-size:14px">User: <b style="color:var(--text)">{html.escape(username)}</b></span>'
                     f'<a href="/logout" style="margin-left:auto;background:var(--card);border:1px solid var(--border);color:var(--red);border-radius:10px;padding:7px 16px;font-weight:700;text-decoration:none;font-size:14px">Logout</a></div>')
+        _, account_expires = user_record(load_users(), username)
+        if account_expires:
+            body.append(f'''<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin:8px 0 4px;text-align:center;font-weight:700;color:var(--text)">তোমার মেয়াদ বাকি: <span id="expiryCountdown">হিসাব হচ্ছে...</span></div>
+<script>
+(function(){{
+  var end = {account_expires} * 1000;
+  var el = document.getElementById("expiryCountdown");
+  var bn = function(n){{ return String(n).replace(/[0-9]/g, function(d){{ return "০১২৩৪৫৬৭৮৯"[d]; }}); }};
+  function tick(){{
+    var left = Math.floor((end - Date.now()) / 1000);
+    if (left <= 0) {{ el.textContent = "মেয়াদ শেষ হয়ে গেছে"; return; }}
+    var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600),
+        m = Math.floor(left % 3600 / 60), sec = left % 60;
+    el.textContent = bn(d) + " দিন " + bn(h) + " ঘণ্টা " + bn(m) + " মিনিট " + bn(sec) + " সেকেন্ড";
+    setTimeout(tick, 1000);
+  }}
+  tick();
+}})();
+</script>''')
 
     if result is not None:
         total = sum(result.values())
