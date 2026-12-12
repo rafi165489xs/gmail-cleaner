@@ -479,7 +479,7 @@ def help_html():
 <details><summary>আমার পাসওয়ার্ড কি নিরাপদ?{icon(ICON_CHEVRON, 20)}</summary>
 <div class="help-body">অ্যাপ পাসওয়ার্ড কোথাও সেভ হয় না — শুধু এই একবারের কাজের জন্য মেমরিতে থাকে, কাজ শেষ হলেই মুছে যায়। তবু কাজ শেষে Google অ্যাকাউন্ট থেকে অ্যাপ পাসওয়ার্ডটা revoke করে দেওয়া ভালো। অ্যাপ পাসওয়ার্ড কাউকে দেবেন না, চ্যাটেও পাঠাবেন না।</div></details>
 </div>
-<div class="footer">LOKI - Gmail Cleaner</div>
+<div class="footer">Made by LOKI for Gmail Cleaner</div>
 """
 
 
@@ -636,7 +636,7 @@ def page_shell(inner):
 <style>{CSS}</style></head><body><div class="wrap">
 {hero_html()}
 {inner}
-<div class="footer">LOKI - Gmail Cleaner</div>
+<div class="footer">Made by LOKI for Gmail Cleaner</div>
 </div></body></html>"""
 
 
