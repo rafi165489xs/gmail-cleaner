@@ -341,13 +341,13 @@ body{font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;b
 .grid{display:grid;grid-template-columns:1fr;gap:8px}
 .folder-card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px;cursor:pointer;display:block;width:100%}
 .folder-card .f-icon{color:var(--muted)}
-.folder-card .f-name{font-size:20px;font-weight:800}
+.folder-card .f-name{font-size:24px;font-weight:800}
 .folder-card .f-desc{color:var(--muted);font-size:11px}
 .folder-card.selected{background:color-mix(in srgb,var(--pink) 55%,var(--card));border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
 .folder-card.selected .f-icon{color:var(--red)}
 .folder-card input[type=checkbox]{position:absolute;top:12px;right:12px;width:24px;height:24px;appearance:none;-webkit-appearance:none;border:2px solid var(--border);border-radius:6px;background:var(--card);cursor:pointer}
 .folder-card input[type=checkbox]:checked{background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--red)}
-.count-badge{display:inline-block;margin-left:10px;background:transparent;color:var(--text);font-size:16px;font-weight:800}
+.count-badge{display:inline-block;margin-left:10px;background:transparent;color:var(--text);font-size:24px;font-weight:800}
 .dashed-card{display:flex;gap:14px;align-items:center;background:var(--card);border:1.5px dashed var(--red);border-radius:16px;padding:16px;margin-top:12px;cursor:pointer}
 .dashed-icon{width:44px;height:44px;flex:none;background:var(--pink);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--red)}
 .dashed-card .d-name{font-weight:700;display:flex;align-items:center;gap:6px}
@@ -601,9 +601,8 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         all_badge = f'<span class="count-badge">{total} mail</span>'
     body.append(f"""
 <div class="grid">{cards}<label class="folder-card{' selected' if include_all else ''}">
-<span class="f-icon">{icon(ICON_MAIL, 16)}</span>
 <input type="checkbox" id="allMailCb" name="include_all_mail" value="1" data-name="All Mail"{' data-count="' + str(counts["all_mail"]) + ' mails"' if counts is not None else ''}{' checked' if include_all else ''}>
-<div class="f-name">Total Mail{" &nbsp;-&nbsp;" if all_badge else ""}{all_badge}</div>
+<div class="f-name"><span class="f-icon" style="vertical-align:middle;margin-right:10px">{icon(ICON_MAIL, 32)}</span>Total Mail{" &nbsp;-&nbsp;" if all_badge else ""}{all_badge}</div>
 <div class="f-desc">Permanently delete all mails</div>
 </label></div>
 <button class="count-btn" id="countBtn" type="submit" formaction="/count">{icon(ICON_LIST, 20)}Count first — how many mails?</button>
