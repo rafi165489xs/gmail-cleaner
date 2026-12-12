@@ -484,17 +484,18 @@ if(back){back.addEventListener('click',function(e){if(e.target===back)back.class
 """
 
 
-def hero_html():
+def hero_html(admin_link=False):
     chips = "".join(
         f'<span class="chip">{icon(ic, 16)}{name}</span>'
         for _, name, _, ic in FOLDERS
     ) + f'<span class="chip">{icon(ICON_MAIL, 16)}All Mail</span><span class="chip">{icon(ICON_TRASH, 16)}Trash</span>'
+    title = '<a href="/admin" style="color:inherit;text-decoration:none">LOKI</a> - Gmail Cleaner' if admin_link else 'LOKI - Gmail Cleaner'
     return f"""
 <div class="hero"><div class="hero-strip"></div><div class="hero-in">
 <div class="hero-top">
 <div class="hero-icon">{icon(ICON_TRASH, 28)}</div>
 <div>
-<h1><a href="/admin" style="color:inherit;text-decoration:none">LOKI</a> - Gmail Cleaner</h1>
+<h1>{title}</h1>
 <p class="hero-sub">Clean all mails from your Gmail in one click — permanently, including Trash.</p>
 </div>
 </div>
@@ -684,14 +685,14 @@ WELCOME_OVERLAY = """
 """
 
 
-def page_shell(inner):
+def page_shell(inner, admin_link=False):
     return f"""<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LOKI - Gmail Cleaner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body><div class="wrap">
-{hero_html()}
+{hero_html(admin_link)}
 {inner}
 <div class="footer-box"><div class="footer">Made by LOKI for Gmail Cleaner</div>
 <div class="wa-contact"><a href="https://wa.me/8801341572367" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><path fill="#fff" transform="translate(4.2 4.2) scale(0.65)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><span>Admin contact: +8801341-572367</span></a></div><div class="wa-contact"><a href="https://wa.me/8801408814659" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><path fill="#fff" transform="translate(4.2 4.2) scale(0.65)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><span>Admin contact: +8801408-814659</span></a></div></div>
@@ -734,7 +735,7 @@ def render_user_login(error=""):
 </div>
 </form>
 </div>
-""")
+""", admin_link=True)
 
 
 
