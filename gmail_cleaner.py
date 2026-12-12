@@ -572,11 +572,11 @@ def render_page(email="", app_password="", targets=None, include_all=True,
 <form id="mainForm" method="post">
 <div class="card">
 <div class="field">
-<label for="email">Gmail name</label>
+<label for="email">Gmail Name</label>
 <div class="input-box">{icon(ICON_MAIL, 16)}<input id="email" name="email" type="email" required placeholder="name@gmail.com" value="{html.escape(email)}"></div>
 </div>
 <div class="field">
-<label for="appPassword">Gmail app password</label>
+<label for="appPassword">Gmail App Password</label>
 <div class="input-box">{icon(ICON_KEY, 20)}<input id="appPassword" name="app_password" type="password" required autocomplete="off" placeholder="abcd efgh ijkl mnop" value="{html.escape(app_password)}"><button type="button" class="eye-btn" id="eyeBtn" aria-label="Show/hide password">{icon(ICON_EYE, 20)}</button></div>
 <p class="field-note">The 16-character code from Google. With or without spaces — both work.</p>
 </div>
