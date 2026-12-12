@@ -855,6 +855,11 @@ def render_admin_panel(users, message=""):
 <span style="font-weight:700">{html.escape(name)}</span>
 <span class="field-note" style="margin:0">{exp_text}{limit_text}</span>
 <a href="/history?user={html.escape(name)}" style="margin-left:auto;background:rgba(255,255,255,.16);color:var(--text);border-radius:8px;padding:7px 14px;font-weight:700;text-decoration:none;font-size:14px">History দেখুন</a>
+<form method="post" action="/admin/password" style="display:flex;gap:6px;align-items:center" onsubmit="return confirm('{html.escape(name)} user-এর password বদলাবে?')">
+<input type="hidden" name="username" value="{html.escape(name)}">
+<input name="password" type="text" required placeholder="নতুন password" style="background:rgba(255,255,255,.10);border:2px solid #ffffff;border-radius:8px;padding:6px 10px;color:var(--text);font-family:inherit;width:130px">
+<button type="submit" style="background:rgba(255,255,255,.16);color:var(--text);border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit">Password বদলাও</button>
+</form>
 <form method="post" action="/admin/delete" onsubmit="return confirm('{html.escape(name)} user-টা মুছে ফেলবে?')">
 <input type="hidden" name="username" value="{html.escape(name)}">
 <button type="submit" style="background:var(--pink);color:var(--red);border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit">মুছে ফেলো</button>
@@ -1019,7 +1024,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_html(render_admin_login(error="Admin password ঠিক হয়নি।"))
             return
 
-        if self.path in ("/admin/add", "/admin/delete"):
+        if self.path in ("/admin/add", "/admin/delete", "/admin/password"):
             if not self.is_admin():
                 self.send_html(render_admin_login())
                 return
@@ -1039,6 +1044,16 @@ class Handler(BaseHTTPRequestHandler):
                 save_users(users)
                 note = f" Limit {limit}টি Gmail।" if limit else " Limit নেই।"
                 self.send_html(render_admin_panel(users, message=f"{username} user তৈরি হয়ে গেছে।{note}"))
+            elif self.path == "/admin/password":
+                password = form.get("password", [""])[0].strip()
+                if username in users and password:
+                    rec = users[username] if isinstance(users[username], dict) else {"pw": users[username], "expires": 0, "limit": 0}
+                    rec["pw"] = hash_pw(password)
+                    users[username] = rec
+                    save_users(users)
+                    self.send_html(render_admin_panel(users, message=f"{username} user-এর password বদলে গেছে।"))
+                else:
+                    self.send_html(render_admin_panel(users, message="নতুন password দাও।"))
             else:
                 users.pop(username, None)
                 save_users(users)
