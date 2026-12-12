@@ -467,7 +467,7 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         return "".join(body)
 
     # ধাপ ১
-    body.append(step_head("১", "আপনার Gmail ও অ্যাপ পাসওয়ার্ড", "লাগবে শুধু এই দুটো তথ্য"))
+    body.append(step_head("১", "Your Gmail and App Password", "Only these two things are needed"))
     error_html = f'<div class="error-box">{html.escape(error)}</div>' if error else ""
     body.append(f"""
 <form id="mainForm" method="post">
