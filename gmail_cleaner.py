@@ -488,7 +488,7 @@ def hero_html():
     chips = "".join(
         f'<span class="chip">{icon(ic, 16)}{name}</span>'
         for _, name, _, ic in FOLDERS
-    ) + f'<span class="chip">{icon(ICON_TRASH, 16)}Trash</span>'
+    ) + f'<span class="chip">{icon(ICON_MAIL, 16)}All Mail</span><span class="chip">{icon(ICON_TRASH, 16)}Trash</span>'
     return f"""
 <div class="hero"><div class="hero-strip"></div><div class="hero-in">
 <div class="hero-top">
