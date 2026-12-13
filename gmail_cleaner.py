@@ -476,12 +476,20 @@ if(und&&delBtn){und.addEventListener('change',function(){
 });}
 var eye=document.getElementById('eyeBtn'),pw=document.getElementById('appPassword');
 if(eye&&pw){eye.addEventListener('click',function(){pw.type=(pw.type==='password')?'text':'password';});}
-if(delBtn){delBtn.addEventListener('click',function(){
+function fieldsOk(){
+  var em=document.getElementById('email'),ap=document.getElementById('appPassword');
+  if(!em||!em.value.trim()){if(em){em.focus();em.reportValidity();}return false;}
+  if(!ap||!ap.value.trim()){if(ap){ap.focus();ap.reportValidity();}return false;}
+  return true;
+}
+if(delBtn){delBtn.addEventListener('click',function(e){
+  if(!fieldsOk()){e.preventDefault();return;}
   delBtn.innerHTML='Deleting…';
   var n=document.getElementById('deleteNote');if(n)n.style.display='block';
 });}
 var countBtn=document.getElementById('countBtn');
-if(countBtn){countBtn.addEventListener('click',function(){
+if(countBtn){countBtn.addEventListener('click',function(e){
+  if(!fieldsOk()){e.preventDefault();return;}
   countBtn.innerHTML='Counting…';countBtn.disabled=true;
   document.getElementById('mainForm').requestSubmit(countBtn);
 });}
