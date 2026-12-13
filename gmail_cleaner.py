@@ -36,6 +36,39 @@ ACCESS_PASSWORD = os.environ.get("ACCESS_PASSWORD", "")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 USERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "users.json")
 HISTORY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "history.json")
+# স্থায়ী storage: Render Environment-এ DATABASE_URL (Postgres) বসালে user/history
+# database-এ থাকবে, redeploy/restart-এ মুছবে না। না বসালে আগের মতো ফাইলে থাকবে।
+DATABASE_URL = os.environ.get("DATABASE_URL", "")
+
+
+def _db_get(key):
+    if not DATABASE_URL:
+        return None
+    import psycopg
+    with psycopg.connect(DATABASE_URL, connect_timeout=10) as conn:
+        with conn.cursor() as cur:
+            cur.execute("CREATE TABLE IF NOT EXISTS loki_kv (key TEXT PRIMARY KEY, value JSONB NOT NULL)")
+            cur.execute("SELECT value FROM loki_kv WHERE key = %s", (key,))
+            row = cur.fetchone()
+        conn.commit()
+    return row[0] if row else None
+
+
+def _db_set(key, value):
+    if not DATABASE_URL:
+        return False
+    import psycopg
+    from psycopg.types.json import Jsonb
+    with psycopg.connect(DATABASE_URL, connect_timeout=10) as conn:
+        with conn.cursor() as cur:
+            cur.execute("CREATE TABLE IF NOT EXISTS loki_kv (key TEXT PRIMARY KEY, value JSONB NOT NULL)")
+            cur.execute(
+                "INSERT INTO loki_kv (key, value) VALUES (%s, %s) "
+                "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+                (key, Jsonb(value)),
+            )
+        conn.commit()
+    return True
 
 
 def access_token():
@@ -48,8 +81,10 @@ def hash_pw(password):
 
 def load_users():
     try:
-        with open(USERS_FILE, encoding="utf-8") as f:
-            data = json.load(f)
+        data = _db_get("users")
+        if data is None:
+            with open(USERS_FILE, encoding="utf-8") as f:
+                data = json.load(f)
         if isinstance(data, dict):
             users = {}
             for name, rec in data.items():
@@ -81,6 +116,11 @@ FILE_LOCK = threading.Lock()
 
 def save_users(users):
     with FILE_LOCK:
+        try:
+            if _db_set("users", users):
+                return
+        except Exception:
+            pass
         try:
             with open(USERS_FILE, "w", encoding="utf-8") as f:
                 json.dump(users, f, ensure_ascii=False)
@@ -730,11 +770,23 @@ def render_user_login(error=""):
 
 def load_history():
     try:
-        with open(HISTORY_FILE, encoding="utf-8") as f:
-            data = json.load(f)
+        data = _db_get("history")
+        if data is None:
+            with open(HISTORY_FILE, encoding="utf-8") as f:
+                data = json.load(f)
         return data if isinstance(data, list) else []
     except Exception:
         return []
+
+
+def save_history(items):
+    try:
+        if _db_set("history", items[:200]):
+            return
+    except Exception:
+        pass
+    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+        json.dump(items[:200], f)
 
 
 def user_clean_count(username):
@@ -756,8 +808,7 @@ def log_history(username, email, result):
             "trash": result.get("trash_deleted", 0),
             "all_mail": result.get("all_mail_deleted", 0),
         })
-        with open(HISTORY_FILE, "w", encoding="utf-8") as f:
-            json.dump(items[:200], f)
+        save_history(items)
     except Exception:
         pass
 
