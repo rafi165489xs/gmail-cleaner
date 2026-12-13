@@ -1101,4 +1101,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     print(f"খোলো: http://{HOST}:{PORT}")
     print("বন্ধ করতে Ctrl+C চাপো।")
-    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
+    class Server(ThreadingHTTPServer):
+        daemon_threads = True
+        request_queue_size = 512
+    Server((HOST, PORT), Handler).serve_forever()
