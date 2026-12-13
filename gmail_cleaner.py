@@ -199,31 +199,40 @@ def get_counts(email, app_password):
 
 
 def delete_all_in_folder(mail, folder):
-    # SELECT ফেল করলে SEARCH চালাবে না - এটাই আগের এররের কারণ ছিল
-    try:
-        typ, _ = mail.select(folder)
-        if typ != "OK":
-            return 0
-        typ2, data = mail.search(None, "ALL")
-        if typ2 != "OK":
-            return 0
-    except Exception:
-        return 0
-    ids = data[0].split() if data and data[0] else []
-    if not ids:
-        return 0
+    # Repeat until the folder is really empty (All Mail included)
     total = 0
-    for i in range(0, len(ids), 100):
-        batch = ids[i:i+100]
+    for _round in range(30):
         try:
-            mail.store(b",".join(batch), "+FLAGS", "\\Deleted")
-            total += len(batch)
+            typ, _ = mail.select(folder)
+            if typ != "OK":
+                break
+            typ2, data = mail.search(None, "ALL")
+            if typ2 != "OK":
+                break
+        except Exception:
+            break
+        ids = data[0].split() if data and data[0] else []
+        if not ids:
+            break
+        done = 0
+        for i in range(0, len(ids), 100):
+            batch = ids[i:i+100]
+            try:
+                # Move to Trash directly (works for All Mail too), then expunge
+                typ3, _ = mail.store(b",".join(batch), "+X-GM-LABELS", "(\\Trash)")
+                if typ3 != "OK":
+                    typ3, _ = mail.store(b",".join(batch), "+FLAGS", "\\Deleted")
+                if typ3 == "OK":
+                    done += len(batch)
+            except Exception:
+                pass
+        try:
+            mail.expunge()
         except Exception:
             pass
-    try:
-        mail.expunge()
-    except Exception:
-        pass
+        total += done
+        if done == 0:
+            break
     return total
 
 
