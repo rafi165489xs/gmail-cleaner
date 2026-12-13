@@ -537,9 +537,10 @@ def render_page(email="", app_password="", targets=None, include_all=True,
         _used = user_clean_count(username)
         _limit_text = f'Gmail clean limit: {_used} / {_limit} &nbsp;·&nbsp; Left {max(0, _limit - _used)}' if _limit else 'Gmail clean limit: No limit'
         _box = 'flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:7px 6px;font-size:13px;font-weight:700'
+        _box_big = 'flex:2.2;display:flex;align-items:center;justify-content:center;text-align:center;padding:7px 6px;font-size:13px;font-weight:700;white-space:nowrap'
         body.append(f'<div style="display:flex;align-items:stretch;gap:8px;margin:10px 0 6px">'
                     f'<div class="card" style="{_box};color:var(--text)"><span>User: <b style="color:#ff3b30">{html.escape(username)}</b></span></div>'
-                    f'<div class="card" style="{_box};color:var(--text)">{_limit_text}</div>'
+                    f'<div class="card" style="{_box_big};color:var(--text)">{_limit_text}</div>'
                     f'<a href="/logout" class="card" style="{_box};color:#ff3b30;text-decoration:none">Logout</a></div>')
 
     if result is not None:
