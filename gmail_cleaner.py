@@ -198,15 +198,17 @@ def get_counts(email, app_password):
             pass
 
 
-def delete_all_in_folder(mail, folder):
-    # Repeat until the folder is really empty (All Mail included)
+def delete_all_in_folder(mail, folder, permanent=False):
+    # Repeat until the folder is really empty (All Mail included).
+    # Normal folders: move mails to Trash. Trash folder: delete forever.
     total = 0
-    for _round in range(30):
+    last_count = None
+    for _round in range(50):
         try:
             typ, _ = mail.select(folder)
             if typ != "OK":
                 break
-            typ2, data = mail.search(None, "ALL")
+            typ2, data = mail.uid("SEARCH", None, "ALL")
             if typ2 != "OK":
                 break
         except Exception:
@@ -214,16 +216,22 @@ def delete_all_in_folder(mail, folder):
         ids = data[0].split() if data and data[0] else []
         if not ids:
             break
+        if last_count is not None and len(ids) >= last_count:
+            # No progress last round: try the other method once, then stop
+            pass
+        last_count = len(ids)
         done = 0
         for i in range(0, len(ids), 100):
-            batch = ids[i:i+100]
+            batch = b",".join(ids[i:i+100])
             try:
-                # Move to Trash directly (works for All Mail too), then expunge
-                typ3, _ = mail.store(b",".join(batch), "+X-GM-LABELS", "(\\Trash)")
-                if typ3 != "OK":
-                    typ3, _ = mail.store(b",".join(batch), "+FLAGS", "\\Deleted")
+                if permanent:
+                    typ3, _ = mail.uid("STORE", batch, "+FLAGS", "\\Deleted")
+                else:
+                    typ3, _ = mail.uid("STORE", batch, "+X-GM-LABELS", "(\\Trash)")
+                    if typ3 != "OK":
+                        typ3, _ = mail.uid("STORE", batch, "+FLAGS", "\\Deleted")
                 if typ3 == "OK":
-                    done += len(batch)
+                    done += len(ids[i:i+100])
             except Exception:
                 pass
         try:
@@ -260,11 +268,11 @@ def clean_all(email, app_password, targets=None, include_all_mail=False):
             folder = find_folder(mail, [kw], "")
             if folder:
                 delete_all_in_folder(mail, folder)
-        result["trash_deleted"] = delete_all_in_folder(mail, trash)
+        result["trash_deleted"] = delete_all_in_folder(mail, trash, permanent=True)
         if include_all_mail:
             all_folder = find_all_mail_folder(mail)
             result["all_mail_deleted"] = delete_all_in_folder(mail, all_folder)
-            result["trash_deleted"] += delete_all_in_folder(mail, trash)
+            result["trash_deleted"] += delete_all_in_folder(mail, trash, permanent=True)
         return result
     finally:
         try:
