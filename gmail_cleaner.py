@@ -1031,8 +1031,8 @@ def render_history(only_user=None, back="/"):
         sort_row = f"""
 <div style="display:flex;gap:10px;justify-content:flex-end;margin:0 0 14px">
 <button type="button" class="history-sort-btn" data-mode="all" onclick="sortHistory('all',this)" style="{active}">All History</button>
-<button type="button" class="history-sort-btn" data-mode="most" onclick="sortHistory('most',this)" style="{inactive}">▼ Most Deleted</button>
-<button type="button" class="history-sort-btn" data-mode="least" onclick="sortHistory('least',this)" style="{inactive}">▲ Least Deleted</button>
+<button type="button" class="history-sort-btn" data-mode="most" onclick="sortHistory('most',this)" style="{inactive}">Most Deleted</button>
+<button type="button" class="history-sort-btn" data-mode="least" onclick="sortHistory('least',this)" style="{inactive}">Least Deleted</button>
 </div>
 <script>
 function sortHistory(mode, btn) {{
