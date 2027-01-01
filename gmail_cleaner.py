@@ -1009,7 +1009,7 @@ def render_history(only_user=None, back="/"):
                 for label, key in (("Inbox", "inbox"), ("Sent", "sent"), ("Spam", "spam"),
                                    ("Chats", "chats"), ("Trash", "trash"), ("All Mail", "all_mail")))
             rows += f"""
-<div style="border-top:1px solid var(--border);padding:14px 2px">
+<div class="history-entry" data-total="{total}" data-idx="{idx}" style="border-top:1px solid var(--border);padding:14px 2px">
 <div style="font-weight:800">{serial} number Gmail: {html.escape(str(it.get('gmail', '')))}</div>
 <div style="opacity:.95;margin-top:4px">User: {html.escape(str(it.get('user', '')))} &nbsp;·&nbsp; {when}</div>
 <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">{chips}</div>
@@ -1022,9 +1022,40 @@ def render_history(only_user=None, back="/"):
         gmails = len({it.get("gmail", "") for it in items})
         grand = sum(it.get(k, 0) for it in items for k in ("inbox", "sent", "spam", "chats", "trash", "all_mail"))
         summary = f'<p style="font-weight:800;color:var(--green);margin:0 0 6px">Total: {gmails} Gmails · {grand} mails cleaned</p>'
+    sort_row = ""
+    if items:
+        btn = ("flex:1;border-radius:14px;padding:11px 4px;font-family:inherit;"
+               "font-size:15px;font-weight:700;cursor:pointer;text-align:center")
+        active = btn + ";background:#22c55e;border:2.5px solid #7bf1a8;color:#fff;box-shadow:0 6px 18px rgba(34,197,94,.45)"
+        inactive = btn + ";background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.45);color:#fff"
+        sort_row = f"""
+<div style="display:flex;gap:10px;justify-content:flex-end;margin:0 0 14px">
+<button type="button" class="history-sort-btn" data-mode="all" onclick="sortHistory('all',this)" style="{active}">All History</button>
+<button type="button" class="history-sort-btn" data-mode="most" onclick="sortHistory('most',this)" style="{inactive}">▼ Most Deleted</button>
+<button type="button" class="history-sort-btn" data-mode="least" onclick="sortHistory('least',this)" style="{inactive}">▲ Least Deleted</button>
+</div>
+<script>
+function sortHistory(mode, btn) {{
+  var list = document.getElementById('historyList');
+  if (!list) return;
+  var entries = Array.prototype.slice.call(list.querySelectorAll('.history-entry'));
+  entries.sort(function(a, b) {{
+    if (mode === 'most') return (+b.dataset.total) - (+a.dataset.total) || (+a.dataset.idx) - (+b.dataset.idx);
+    if (mode === 'least') return (+a.dataset.total) - (+b.dataset.total) || (+a.dataset.idx) - (+b.dataset.idx);
+    return (+a.dataset.idx) - (+b.dataset.idx);
+  }});
+  entries.forEach(function(e) {{ list.appendChild(e); }});
+  var activeStyle = "{active}";
+  var inactiveStyle = "{inactive}";
+  document.querySelectorAll('.history-sort-btn').forEach(function(b) {{
+    b.style.cssText = (b === btn) ? activeStyle : inactiveStyle;
+  }});
+}}
+</script>"""
     return page_shell(f"""
 <div class="step-head"><div class="step-num">★</div><div><h2>History</h2><p>Who deleted how many mails with which Gmail</p></div></div>
-<div class="card">{summary}{rows}</div>
+{sort_row}
+<div class="card">{summary}<div id="historyList">{rows}</div></div>
 <a class="again-btn" href="{back}" style="color:#ff4d4d;font-weight:800">Go back</a>
 """)
 
