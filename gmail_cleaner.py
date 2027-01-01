@@ -206,6 +206,12 @@ def admin_token(expiry):
 
 def connect(email, app_password):
     mail = imaplib.IMAP4_SSL("imap.gmail.com", 993)
+    try:
+        # Small IMAP commands should not wait for Nagle coalescing.
+        import socket as _socket
+        mail.sock.setsockopt(_socket.IPPROTO_TCP, _socket.TCP_NODELAY, 1)
+    except Exception:
+        pass
     mail.login(email, app_password)
     return mail
 
@@ -313,51 +319,124 @@ def get_counts(email, app_password):
             pass
 
 
-def delete_all_in_folder(mail, folder, permanent=False):
-    # Repeat until the folder is really empty (All Mail included).
-    # Normal folders: move mails to Trash. Trash folder: delete forever.
-    total = 0
-    last_count = None
-    for _round in range(50):
+def _folder_count(mail, folder):
+    """SELECT a folder and return its message count, or None on failure."""
+    try:
+        typ, data = mail.select(folder)
+        if typ != "OK":
+            return None
+        return int(data[0])
+    except Exception:
+        return None
+
+
+def _store_all(mail, permanent):
+    """Flag/move EVERY message in the selected folder with one command.
+
+    Uses the UID set 1:* instead of searching and listing every UID, and
+    .SILENT so Gmail does not send one untagged reply per message (that
+    per-message flood is the main reason big deletes crawl). Falls back
+    to the plain form if .SILENT is rejected. Returns (ok, used_deleted).
+    """
+    if permanent:
+        attempts = [("+FLAGS.SILENT", "\\Deleted"), ("+FLAGS", "\\Deleted")]
+    else:
+        attempts = [("+X-GM-LABELS.SILENT", "(\\Trash)"),
+                    ("+X-GM-LABELS", "(\\Trash)"),
+                    ("+FLAGS.SILENT", "\\Deleted"),
+                    ("+FLAGS", "\\Deleted")]
+    for item, value in attempts:
         try:
-            typ, _ = mail.select(folder)
-            if typ != "OK":
-                break
-            typ2, data = mail.uid("SEARCH", None, "ALL")
-            if typ2 != "OK":
-                break
+            typ, _ = mail.uid("STORE", "1:*", item, value)
         except Exception:
-            break
-        ids = data[0].split() if data and data[0] else []
-        if not ids:
-            break
-        if last_count is not None and len(ids) >= last_count:
-            # No progress last round: try the other method once, then stop
-            pass
-        last_count = len(ids)
-        done = 0
-        for i in range(0, len(ids), 500):
-            batch = b",".join(ids[i:i+500])
-            try:
-                if permanent:
+            return False, False
+        if typ == "OK":
+            return True, value == "\\Deleted"
+    return False, False
+
+
+def _delete_batched(mail, permanent):
+    """Old-style fallback: UID SEARCH + batches. Returns count flagged."""
+    try:
+        typ2, data = mail.uid("SEARCH", None, "ALL")
+        if typ2 != "OK":
+            return 0
+    except Exception:
+        return 0
+    ids = data[0].split() if data and data[0] else []
+    done = 0
+    for i in range(0, len(ids), 2000):
+        batch = b",".join(ids[i:i + 2000])
+        try:
+            if permanent:
+                typ3, _ = mail.uid("STORE", batch, "+FLAGS.SILENT", "\\Deleted")
+                if typ3 != "OK":
                     typ3, _ = mail.uid("STORE", batch, "+FLAGS", "\\Deleted")
-                else:
+            else:
+                typ3, _ = mail.uid("STORE", batch, "+X-GM-LABELS.SILENT", "(\\Trash)")
+                if typ3 != "OK":
                     typ3, _ = mail.uid("STORE", batch, "+X-GM-LABELS", "(\\Trash)")
-                    if typ3 != "OK":
-                        typ3, _ = mail.uid("STORE", batch, "+FLAGS", "\\Deleted")
-                if typ3 == "OK":
-                    done += len(ids[i:i+500])
+                if typ3 != "OK":
+                    typ3, _ = mail.uid("STORE", batch, "+FLAGS.SILENT", "\\Deleted")
+                if typ3 != "OK":
+                    typ3, _ = mail.uid("STORE", batch, "+FLAGS", "\\Deleted")
+            if typ3 == "OK":
+                done += len(ids[i:i + 2000])
+        except Exception:
+            pass
+    return done
+
+
+def delete_all_in_folder(mail, folder, permanent=False):
+    # Normal folders: move mails to Trash. Trash folder: delete forever.
+    # Fast path: one UID STORE 1:* for the whole folder, count taken from
+    # SELECT before/after (exact, no SEARCH listing every UID). Repeat
+    # only while the folder still has mail and progress is being made.
+    total = 0
+    for _round in range(20):
+        before = _folder_count(mail, folder)
+        if not before:
+            break
+        ok, used_deleted = _store_all(mail, permanent)
+        if not ok:
+            # Whole-folder command refused: fall back to batched deletes.
+            done = _delete_batched(mail, permanent)
+            used_deleted = True
+            if done == 0:
+                break
+        if used_deleted:
+            # CLOSE expunges \Deleted silently; EXPUNGE would make Gmail
+            # send one untagged reply per deleted message.
+            try:
+                mail.close()
+            except Exception:
+                try:
+                    mail.expunge()
+                except Exception:
+                    pass
+        after = _folder_count(mail, folder)
+        if after is None:
+            # Cannot verify; trust the successful STORE for this round.
+            total += before
+            break
+        if after >= before and ok:
+            # STORE said OK but the count has not dropped yet (Gmail can
+            # lag): close/reopen once and recount before deciding.
+            try:
+                mail.close()
             except Exception:
                 pass
-        try:
-            mail.expunge()
-        except Exception:
-            pass
-        total += done
-        if done == 0:
+            recount = _folder_count(mail, folder)
+            if recount is not None:
+                after = recount
+            if after >= before:
+                # Moved to Trash per Gmail's OK reply; count it once.
+                total += before
+                break
+        total += max(0, before - after)
+        if after == 0 or after >= before:
             break
     return total
-
 
 def clean_all(email, app_password, targets=None, include_all_mail=False):
     if targets is None:
@@ -370,24 +449,37 @@ def clean_all(email, app_password, targets=None, include_all_mail=False):
         chats = find_chats_folder(mail)
         result = {"inbox_deleted": 0, "sent_deleted": 0, "spam_deleted": 0,
                   "chats_deleted": 0, "trash_deleted": 0, "all_mail_deleted": 0}
+        cleaned = set()
         if "inbox" in targets:
             result["inbox_deleted"] = delete_all_in_folder(mail, "INBOX")
+            cleaned.add("INBOX")
         if "sent" in targets:
             result["sent_deleted"] = delete_all_in_folder(mail, sent)
+            cleaned.add(sent)
         if "spam" in targets:
             result["spam_deleted"] = delete_all_in_folder(mail, spam)
+            cleaned.add(spam)
         if "chats" in targets:
             result["chats_deleted"] = delete_all_in_folder(mail, chats)
-        # Important / Purchases / Outbox: no box, always cleared automatically
+            cleaned.add(chats)
+        # Important / Purchases / Outbox: no box, always cleared automatically.
+        # Skip folders already cleaned above (spam was done twice before),
+        # and when All Mail will be cleared anyway, label folders whose
+        # mail also lives in All Mail need no separate pass.
         for kw in ("starred", "snoozed", "important", "purchases", "scheduled", "outbox", "drafts", "spam"):
+            if include_all_mail and kw in ("starred", "snoozed", "important", "purchases"):
+                continue
             folder = find_folder(mail, [kw], "")
-            if folder:
+            if folder and folder not in cleaned:
+                cleaned.add(folder)
                 delete_all_in_folder(mail, folder)
-        result["trash_deleted"] = delete_all_in_folder(mail, trash, permanent=True)
         if include_all_mail:
             all_folder = find_all_mail_folder(mail)
             result["all_mail_deleted"] = delete_all_in_folder(mail, all_folder)
-            result["trash_deleted"] += delete_all_in_folder(mail, trash, permanent=True)
+        # One permanent Trash pass at the very end: everything moved above
+        # is in Trash by now, so the total count is the same as before
+        # (previously Trash was emptied twice when All Mail was included).
+        result["trash_deleted"] = delete_all_in_folder(mail, trash, permanent=True)
         return result
     finally:
         try:
