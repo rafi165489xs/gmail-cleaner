@@ -12,6 +12,7 @@ LOKI - Gmail Cleaner
 """
 
 import imaplib
+import gzip
 import hashlib
 import html
 import json
@@ -41,34 +42,83 @@ HISTORY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "history
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
 
 
+_DB_LOCK = threading.Lock()
+_DB_CONN = None
+
+
+def _db_connection():
+    # একটাই connection বারবার ব্যবহার: প্রতিবার নতুন করে connect করলে
+    # (TLS + login) প্রতিটা page-এ কয়েক সেকেন্ড লেগে যেত।
+    global _DB_CONN
+    if _DB_CONN is not None and not _DB_CONN.closed:
+        return _DB_CONN
+    import psycopg
+    _DB_CONN = psycopg.connect(DATABASE_URL, connect_timeout=10, autocommit=True)
+    with _DB_CONN.cursor() as cur:
+        cur.execute("CREATE TABLE IF NOT EXISTS loki_kv (key TEXT PRIMARY KEY, value JSONB NOT NULL)")
+    return _DB_CONN
+
+
+def _db_run(fn):
+    # connection মরে গেলে একবার নতুন করে connect করে আবার চেষ্টা
+    global _DB_CONN
+    with _DB_LOCK:
+        try:
+            return fn(_db_connection())
+        except Exception:
+            try:
+                if _DB_CONN is not None:
+                    _DB_CONN.close()
+            except Exception:
+                pass
+            _DB_CONN = None
+            return fn(_db_connection())
+
+
 def _db_get(key):
     if not DATABASE_URL:
         return None
-    import psycopg
-    with psycopg.connect(DATABASE_URL, connect_timeout=10) as conn:
+    def _q(conn):
         with conn.cursor() as cur:
-            cur.execute("CREATE TABLE IF NOT EXISTS loki_kv (key TEXT PRIMARY KEY, value JSONB NOT NULL)")
             cur.execute("SELECT value FROM loki_kv WHERE key = %s", (key,))
             row = cur.fetchone()
-        conn.commit()
-    return row[0] if row else None
+        return row[0] if row else None
+    return _db_run(_q)
 
 
 def _db_set(key, value):
     if not DATABASE_URL:
         return False
-    import psycopg
     from psycopg.types.json import Jsonb
-    with psycopg.connect(DATABASE_URL, connect_timeout=10) as conn:
+    def _q(conn):
         with conn.cursor() as cur:
-            cur.execute("CREATE TABLE IF NOT EXISTS loki_kv (key TEXT PRIMARY KEY, value JSONB NOT NULL)")
             cur.execute(
                 "INSERT INTO loki_kv (key, value) VALUES (%s, %s) "
                 "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
                 (key, Jsonb(value)),
             )
-        conn.commit()
-    return True
+        return True
+    return _db_run(_q)
+
+
+# users/history অল্প সময় cache: একই request-এ বারবার database-এ যাওয়া বন্ধ।
+# save হলেই cache সাথে সাথে update হয়, তাই নতুন data দেখতে দেরি হয় না।
+_CACHE = {}
+_CACHE_LOCK = threading.Lock()
+_CACHE_TTL = 10
+
+
+def _cache_get(key):
+    with _CACHE_LOCK:
+        item = _CACHE.get(key)
+        if item and time.time() - item[0] < _CACHE_TTL:
+            return item[1]
+    return None
+
+
+def _cache_set(key, value):
+    with _CACHE_LOCK:
+        _CACHE[key] = (time.time(), value)
 
 
 def access_token():
@@ -80,6 +130,15 @@ def hash_pw(password):
 
 
 def load_users():
+    cached = _cache_get("users")
+    if cached is not None:
+        return {name: dict(rec) for name, rec in cached.items()}
+    users = _load_users_uncached()
+    _cache_set("users", {name: dict(rec) for name, rec in users.items()})
+    return users
+
+
+def _load_users_uncached():
     try:
         data = _db_get("users")
         if data is None:
@@ -116,16 +175,21 @@ FILE_LOCK = threading.Lock()
 
 def save_users(users):
     with FILE_LOCK:
+        saved = False
         try:
-            if _db_set("users", users):
-                return
+            saved = bool(_db_set("users", users))
         except Exception:
             pass
-        try:
-            with open(USERS_FILE, "w", encoding="utf-8") as f:
-                json.dump(users, f, ensure_ascii=False)
-        except Exception:
-            pass
+        if not saved:
+            try:
+                with open(USERS_FILE, "w", encoding="utf-8") as f:
+                    json.dump(users, f, ensure_ascii=False)
+                saved = True
+            except Exception:
+                pass
+        if saved:
+            _cache_set("users", {name: (dict(rec) if isinstance(rec, dict) else {"pw": rec, "expires": 0, "limit": 0})
+                                   for name, rec in users.items()})
 
 
 USER_SESSION_SECONDS = 30 * 24 * 60 * 60
@@ -158,6 +222,9 @@ def parse_folder_name(line):
 
 
 def list_folders(mail):
+    cached = getattr(mail, "_loki_folders", None)
+    if cached is not None:
+        return cached
     typ, data = mail.list()
     folders = []
     if typ != "OK":
@@ -170,6 +237,10 @@ def list_folders(mail):
                 folders.append(name)
         except Exception:
             pass
+    try:
+        mail._loki_folders = folders
+    except Exception:
+        pass
     return folders
 
 
@@ -203,9 +274,13 @@ def find_chats_folder(mail):
 
 def count_in_folder(mail, folder):
     try:
-        typ, _ = mail.select(folder, readonly=True)
+        typ, data = mail.select(folder, readonly=True)
         if typ != "OK":
             return 0
+        try:
+            return int(data[0])
+        except Exception:
+            pass
         typ2, data = mail.search(None, "ALL")
         if typ2 != "OK":
             return 0
@@ -261,8 +336,8 @@ def delete_all_in_folder(mail, folder, permanent=False):
             pass
         last_count = len(ids)
         done = 0
-        for i in range(0, len(ids), 100):
-            batch = b",".join(ids[i:i+100])
+        for i in range(0, len(ids), 500):
+            batch = b",".join(ids[i:i+500])
             try:
                 if permanent:
                     typ3, _ = mail.uid("STORE", batch, "+FLAGS", "\\Deleted")
@@ -271,7 +346,7 @@ def delete_all_in_folder(mail, folder, permanent=False):
                     if typ3 != "OK":
                         typ3, _ = mail.uid("STORE", batch, "+FLAGS", "\\Deleted")
                 if typ3 == "OK":
-                    done += len(ids[i:i+100])
+                    done += len(ids[i:i+500])
             except Exception:
                 pass
         try:
@@ -597,8 +672,9 @@ def render_page(email="", app_password="", targets=None, include_all=True,
             f"<style>{CSS}</style></head><body><div class=\"wrap\">",
             hero_html()]
     if username:
-        _, account_expires = user_record(load_users(), username)
-        _rec = load_users().get(username) or {}
+        _users = load_users()
+        _, account_expires = user_record(_users, username)
+        _rec = _users.get(username) or {}
         _limit = int(_rec.get("limit", 0) or 0) if isinstance(_rec, dict) else 0
         _used = user_clean_count(username)
         _limit_text = f'Gmail clean limit: {_used} / {_limit} &nbsp;·&nbsp; Left {max(0, _limit - _used)}' if _limit else 'Gmail clean limit: No limit'
@@ -771,6 +847,15 @@ def render_user_login(error=""):
 
 
 def load_history():
+    cached = _cache_get("history")
+    if cached is not None:
+        return list(cached)
+    items = _load_history_uncached()
+    _cache_set("history", list(items))
+    return items
+
+
+def _load_history_uncached():
     try:
         data = _db_get("history")
         if data is None:
@@ -782,13 +867,15 @@ def load_history():
 
 
 def save_history(items):
+    saved = False
     try:
-        if _db_set("history", items[:200]):
-            return
+        saved = bool(_db_set("history", items[:200]))
     except Exception:
         pass
-    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
-        json.dump(items[:200], f)
+    if not saved:
+        with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+            json.dump(items[:200], f)
+    _cache_set("history", list(items[:200]))
 
 
 def user_clean_count(username):
@@ -872,12 +959,15 @@ def render_admin_panel(users, message=""):
         f'<div class="day-opt" data-days="{d}">{bn_num(d)} days</div>' for d in range(1, 31)))
     msg_html = f'<div class="error-box" style="background:var(--green-bg);color:var(--green)">{html.escape(message)}</div>' if message else ""
     if users:
+        _counts = {}
+        for _it in load_history():
+            _counts[_it.get("user")] = _counts.get(_it.get("user"), 0) + 1
         rows = ""
         for name in sorted(users):
             exp_text = ""
             _rec = users.get(name) or {}
             lim = int(_rec.get("limit", 0) or 0) if isinstance(_rec, dict) else 0
-            limit_text = f" · {user_clean_count(name)}/{lim} Gmail clean" if lim else ""
+            limit_text = f" · {_counts.get(name, 0)}/{lim} Gmail clean" if lim else ""
             rows += f"""
 <details data-user="{html.escape(name)}" style="border-bottom:1px solid var(--border);padding:11px 2px">
 <summary style="cursor:pointer;font-weight:800;list-style:none">User: <span style="color:#ff3b30">{html.escape(name)}</span><span class="field-note" style="margin:0">{exp_text}{limit_text}</span> <span style="border:2px solid #ffffff;border-radius:8px;padding:3px 12px;font-size:14px">see more</span></summary>
@@ -958,9 +1048,19 @@ class Handler(BaseHTTPRequestHandler):
         return expiry.isdigit() and int(expiry) > int(time.time()) and token == admin_token(expiry)
 
     def current_user(self):
+        memo = getattr(self, "_current_user_memo", None)
+        if memo is not None:
+            return memo
+        result = self._current_user_uncached()
+        self._current_user_memo = result
+        return result
+
+    def _current_user_uncached(self):
         raw = self.cookies().get("loki_user", "")
         username, _, rest = raw.partition(".")
         expiry, _, token = rest.partition(".")
+        if not username or not expiry.isdigit() or not token:
+            return ""
         users = load_users()
         pw_hash, account_expires = user_record(users, username)
         now = int(time.time())
@@ -1169,6 +1269,10 @@ class Handler(BaseHTTPRequestHandler):
         data = text.encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
+        if "gzip" in self.headers.get("Accept-Encoding", ""):
+            data = gzip.compress(data, compresslevel=6)
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
